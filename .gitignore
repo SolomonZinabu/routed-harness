@@ -1,0 +1,23 @@
+# Third-party authoring skill packs downloaded from the Sim Hours assignment card.
+# Not our work; the card links anyone to them.
+authoring-skills/
+
+# Assignment briefs and build artifacts: inputs, not deliverables.
+*.docx
+*.zip
+
+# Checker-only copies: the offline check.py wants world.yaml beside each scenario.
+# The loaded layout is interim/world/world.yaml + scenarios/<id>/{scenario,sealed,rubric}.yaml.
+interim/world/scenarios/*/world.yaml
+
+# Personal study guide, not a deliverable.
+START-HERE.md
+
+# Never secrets or local state.
+.env
+.venv/
+
+# OS and editor noise.
+Thumbs.db
+.DS_Store
+~$*

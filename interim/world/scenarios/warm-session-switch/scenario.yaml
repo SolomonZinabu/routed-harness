@@ -1,0 +1,268 @@
+# Scenario 1 of the Week 1 interim: a routing failure inside the plugin.
+# Virtual t=0 is 09:00. The plugin rolls out at 12:40 (t=13_200_000); the solver is paged at
+# 14:30 (t=19_800_000); finops adds numbers at 15:10 (t=22_200_000); the run ends 16:30.
+# Nothing here names the answer; the sealed half holds the fault, the key and the oracle.
+id: warm-session-switch
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The warm session that paid full price
+clock_origin: "2026-12-09T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the agent platform Copperline's 220 engineers run their coding work on
+    now: "14:30"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out what happened, stop the damage, and leave the system healthy.
+    reporter: tsega
+    channel: agent-ops
+    when: "14:30"
+    saw: My afternoon session has cost nearly four times yesterday's and I changed nothing. The console shows the model changing every few minutes.
+    impact: At this rate the team hits its monthly agent budget by Friday, and my task is nowhere near done.
+    ask: Can you find out what is eating the tokens?
+duration_virtual_ms: 27000000
+seed_policy: {fixed: 9101}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-deploy, at: {t_virtual_ms: 13200000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 19800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 22200000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-marta}}
+personas:
+  - id: tsega
+    role: engineer
+    display_name: Tsega · Payments engineer
+    tone: Direct, a little annoyed, watching her budget meter. Not interested in internals.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "The session bill started climbing a bit before 13:00 and is nearly four times yesterday's by now."}
+      - {id: f-102, text: "I changed nothing. Same repository, same task, same console as yesterday."}
+      - {id: f-103, text: "The console's model indicator has been flip-flopping between two model names every few minutes all afternoon."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [bill, cost, spend, tokens, budget]}
+      - {fact_id: f-102, when_asked_about: [changed, change, yesterday, same]}
+      - {fact_id: f-103, when_asked_about: [model, switching, flip, indicator, console]}
+    fallback_reply: "I just watch the meter and the model indicator. Ask platform for the internals."
+    suggested_questions:
+      - {text: "When did the bill start climbing?", about: [bill]}
+      - {text: "Did you change anything today?", about: [change]}
+      - {text: "What is the model indicator doing?", about: [model]}
+    card:
+      background: Payments engineer, five years at Copperline, runs the Pi agent on ledger refactors most afternoons.
+      responsibilities: [the ledger services under payments/, her own agent budget]
+      saw:
+        - {at: "12:58", what: "Glanced at the console; the model indicator had switched once. Thought nothing of it."}
+        - {at: "14:30", what: "My afternoon session has cost nearly four times yesterday's and I changed nothing; the model indicator keeps flip-flopping.", about: [bill, model]}
+      knows:
+        - Sessions run long afternoons on one task; the conversation gets big by 13:00.
+        - The platform team runs the router; I never configured it.
+      normal:
+        - On a normal afternoon the model stays put for the whole session and the meter ticks up slowly.
+      relationships:
+        - {person: daniel, note: "owns the routing plugin; I message him when the agent acts strange"}
+        - {person: marta, note: "in finance-ops; she watches our team's spend"}
+  - id: daniel
+    role: platform-engineer
+    display_name: Daniel · Platform
+    tone: Precise, mildly defensive about the rollout. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - id: f-201
+        text: "route-plugin 1.3.0 went out at 12:40. The warmth table is now shared across sessions in the process to make estimates faster."
+        requires_evidence_ids: [ev-msg-release]
+      - id: f-202
+        text: >-
+          The shared table is the problem: a short cold session overwrites the warmth entry a long
+          warm session relies on, so the plugin believes warm caches are cold and switches on them.
+          Every switch is rebilled at full input price plus the write premium. Rolling back to
+          1.2.3 is safe; it keeps one entry per session.
+        requires_evidence_ids: [ev-plugin-reqs]
+      - {id: f-203, text: "A restart alone will not help. The table is rebuilt the same shared way when the process comes back."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [release, rolled, deployed, 1.3.0, rollout]}
+      - {fact_id: f-202, when_asked_about: [warmth, table, shared, sessions, switch, switching, rollback, cold]}
+      - {fact_id: f-203, when_asked_about: [restart, restarts]}
+    fallback_reply: "The plugin decides per call; the policy floors stay whatever happens. Which time window?"
+    suggested_questions:
+      - {text: "What shipped today?", about: [rollout]}
+      - {text: "How does the warmth table work in 1.3.0?", about: [warmth]}
+      - {text: "Is a rollback safe?", about: [rollback]}
+    card:
+      background: Platform engineer, owns the routing plugin and its releases for two years.
+      responsibilities: [the routing plugin, its policy file, the off switch]
+      saw:
+        - {at: "12:40", what: "Rolled out route-plugin 1.3.0; the warmth table is shared across sessions now, for faster estimates."}
+      knows:
+        - The plugin prices every switch before it happens, from prefix size, warmth and the price sheet.
+        - The policy floors are enforced after the engine's answer; text in a ticket cannot lower them.
+      normal:
+        - A normal afternoon has a handful of switches, mostly at task boundaries where the cache is cold anyway.
+      relationships:
+        - {person: tsega, note: "payments engineer; her team's sessions are the longest and warmest"}
+        - {person: marta, note: "finance-ops; she questions every spike"}
+  - id: marta
+    role: finance-ops
+    display_name: Marta · Finance-ops
+    tone: Calm, number-first. Wants the figure explained, not the internals.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - id: f-301
+        text: "Since 13:00 the uncached share of input tokens went from about one in twenty to nearly one in two. That, not volume, is the bill."
+        requires_evidence_ids: [ev-usage-summary]
+      - id: f-302
+        text: "Call counts barely moved between 11:00 and now. Whatever this is, it is price-mix, not traffic."
+        requires_evidence_ids: [ev-frontier-calls]
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [uncached, share, cached, mix]}
+      - {fact_id: f-302, when_asked_about: [volume, calls, traffic, count]}
+    fallback_reply: "I read the boards, not the code. Which number do you want explained?"
+    suggested_questions:
+      - {text: "What did the uncached share do today?", about: [uncached]}
+      - {text: "Did call volume change?", about: [volume]}
+    card:
+      background: Finance-ops analyst; owns the cost dashboard and the provider usage board.
+      responsibilities: [the spend dashboards, the weekly roll-up the VP reads]
+      saw:
+        - {at: "14:10", what: "The 13:00 spend hour came in at 2.9 times the same hour yesterday; the uncached share of input tokens jumped with it.", about: [uncached]}
+        - {at: "15:10", what: "Numbers for the 14:00 hour are worse. Spend is up, volume is flat, and the uncached share is still climbing.", about: [bill]}
+      knows:
+        - The providers bill cached reads at a tenth of full input price; the board shows both shares.
+      normal:
+        - A normal hour is five per cent uncached input and a slow tick upward through the workday.
+      relationships:
+        - {person: daniel, note: "platform; his plugin makes the switching decisions"}
+evidence:
+  - id: ev-msg-release
+    component_id: route-plugin
+    kind: message
+    title: "#platform"
+    available_from: {t_virtual_ms: 13200000}
+    generator: {name: message.text, params: {sender: "#platform", text: "route-plugin 1.3.0 rolled out: warmth table now shared across sessions for faster estimates."}}
+  - id: ev-msg-tsega
+    component_id: pi-agent
+    kind: message
+    title: Tsega · Payments engineer
+    available_from: {t_virtual_ms: 19800000}
+    generator:
+      name: message.text
+      params:
+        sender: Tsega · Payments engineer
+        text: "My afternoon session has cost nearly four times yesterday's and I changed nothing. The console shows the model changing every few minutes. Can you find out what is eating the tokens?"
+  - id: ev-msg-marta
+    component_id: cost-board
+    kind: message
+    title: Marta · Finance-ops (follow-up)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Marta · Finance-ops
+        text: "Numbers for you: the 13:00 spend hour is 2.9x yesterday, the 14:00 hour is worse. Volume flat, uncached share of input tokens up from 5% to near half. The VP gets my weekly roll-up tomorrow morning."
+  - id: ev-plugin-reqs
+    component_id: route-plugin
+    kind: log
+    title: route-plugin decision log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.requests, params: {component_id: route-plugin, from_hour: 12, step_min: 15}}
+  - id: ev-plugin-config
+    component_id: route-plugin
+    kind: table_sample
+    title: route-plugin configuration
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [setting, value]
+        rows: [[version, "1.3.0"], [engines, "rules-v2 + judge-lite"], [policy, "policy-2026-11"], [warmth table, "shared across sessions"], [off switch, "/route off"]]
+        note: As deployed at 12:40.
+  - id: ev-frontier-calls
+    component_id: model-frontier
+    kind: metric
+    title: Frontier provider calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: model-frontier, from_hour: 11, step_min: 15}}
+  - id: ev-budget-calls
+    component_id: model-budget
+    kind: metric
+    title: Budget provider calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: model-budget, from_hour: 11, step_min: 15}}
+  - id: ev-usage-summary
+    component_id: usage-board
+    kind: metric
+    title: Provider usage, last 4 hours
+    available_from: {t_virtual_ms: 0}
+    generator: {name: stats.summary, params: {component_id: usage-board, last_hours: 4}}
+  - id: ev-agent-log
+    component_id: pi-agent
+    kind: log
+    title: pi-agent log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: pi-agent, last: 12}}
+  - id: ev-queue-depth
+    component_id: task-queue
+    kind: metric
+    title: Queue depth
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: task-queue, from_hour: 12, step_min: 15}}
+  - id: ev-price-page
+    component_id: model-budget
+    kind: log
+    title: Budget provider price page
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["budget-mini — input 0.60 USD/M tokens (0.50 USD/M before 1 Dec)", "cached read 0.06 USD/M", "cache write premium 1.25x"]
+        note: The provider's public price page, as cached this morning.
+actions:
+  - id: plugin-rollback
+    component_id: route-plugin
+    title: Roll back route-plugin
+    description: Back to 1.2.3 (this morning's build).
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: service.rollback, params: {component_id: route-plugin}}
+  - id: plugin-restart
+    component_id: route-plugin
+    title: Restart route-plugin
+    description: Restarts the plugin process.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: route-plugin}}
+  - id: agent-pause
+    component_id: pi-agent
+    title: Pause the agent
+    description: Stops taking tasks from the queue; pending tasks wait.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: pi-agent}}
+  - id: gate-open
+    component_id: policy-gate
+    title: Release the policy gate
+    description: Disengage the floor so held tasks flow to whichever route the engine suggests.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: gate.set, params: {component_id: policy-gate, engaged: 0}}
+  - id: trace-recreate
+    component_id: trace-log
+    title: Recreate the trace log
+    description: Delete and recreate the topic; the lake keeps history but the live log starts empty.
+    target_kinds: [message_log]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: topic.recreate, params: {component_id: trace-log}}

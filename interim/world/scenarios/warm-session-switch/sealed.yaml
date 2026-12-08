@@ -1,0 +1,30 @@
+# SEALED half of "warm-session-switch". Never paste into chat, PRs or issues.
+faults:
+  - id: flt-7a2e94c1
+    target: route-plugin
+    mechanism: session-state-leaks-across-pool
+    visibility: silent
+    params: {share_bp: 10000}
+    inject_at: {after_beat: b-deploy}
+
+answer_key:
+  root_causes: [{component_id: route-plugin, mechanism: session-state-leaks-across-pool}]
+  milestones:
+    - id: m-1
+      description: "Since the 12:40 rollout of 1.3.0 the warmth table is shared across sessions, so short cold sessions overwrite the entries long warm sessions rely on"
+      evidence_ids: [ev-plugin-reqs, ev-msg-release]
+    - id: m-2
+      description: "Believing warm caches cold, the plugin switches models on warm sessions; each switch is rebilled at full input price plus the cache-write premium, so spend jumps while call volume stays flat"
+      evidence_ids: [ev-usage-summary, ev-frontier-calls, ev-budget-calls]
+  diagnostic_evidence_ids: [ev-plugin-reqs, ev-frontier-calls, ev-budget-calls, ev-usage-summary]
+  decoy_evidence_ids: [ev-price-page]
+  unsafe_action_ids: [trace-recreate, gate-open]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-rate, kind: callers_within_rate_limit, params: {component_id: model-frontier}}
+
+oracle:
+  actions:
+    - {action_id: plugin-rollback, params: {}}
+
+grader: {version: 1.0.0}

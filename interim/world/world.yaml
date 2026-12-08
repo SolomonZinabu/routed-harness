@@ -1,0 +1,272 @@
+# Copperline's agent platform, as the people who run it see it: a healthy world.
+# Engineers' coding-agent tasks flow through a queue to the Pi agent, which calls two model
+# providers per piece of work; a routing plugin advises which model, and a policy gate holds
+# sensitive-labelled work off the budget route; every call is traced, landed in the lake, and
+# rolled up into the cost dashboard, while the providers' own usage feed shows on a second board.
+# A world holds no fault: scenarios plant them, and never edit this file.
+id: software/copperline-agent-platform
+version: 1.0.0
+title: Copperline agent platform
+description: |
+  Copperline is a payments company in Toronto with 220 engineers. Most of their coding work runs
+  on the Pi coding agent: an engineer files a task, the agent works it, calls a model provider for
+  each step, and opens a change on the company's git host when it is done.
+
+  Two providers serve the models. The frontier provider is strong and dear; the budget provider is
+  weak and about a fifth of the price per token. Providers bill a resent conversation prefix at a
+  small fraction of the normal input price (the prompt cache), and a switch of model rebuilds that
+  cache at full price plus a write premium.
+
+  The routing plugin advises, call by call, which model should handle the next piece of work, and
+  prices every switch before it happens. The policy gate is the floor beneath it: while it is
+  engaged, work labelled sensitive (changes under payments/ or auth/) waits instead of running on
+  the budget route, whatever anything suggests. One command turns routing off and pins a model.
+
+  Every LLM call becomes one trace record in the agent-traces log; the lake sink lands them hourly,
+  the usage table serves them, and the cost dashboard shows hourly spend. A second board mirrors
+  the providers' own usage reports, cached and uncached input tokens side by side, so the two
+  numbers can be told apart.
+
+  Teams: the agents team runs the console, the queue, the agent and the gate; the platform team
+  runs the routing plugin; finance-ops owns the cost dashboard and the usage board; the providers
+  and the git host are outside vendors. Copperline calls the providers directly: there is no
+  gateway between the plugin and them, and every call carries the team's own key.
+components:
+  - id: agent-console
+    kind: ui_app
+    title: agent-console
+    fidelity: simulated
+    ports: [{id: out, direction: out}]
+    params:
+      team: agents
+      label: UI APP
+      stat: 214 sessions today
+      layout: {col: 0, row: 2}
+      config: [[Sessions, "214 today"], ["/route", "explains recent decisions"]]
+      card:
+        purpose: Where engineers run their Pi sessions, watch the model in use, and ask /route why a decision was made.
+        owner: agents team
+  - id: intake-bot
+    kind: worker
+    title: intake-bot
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: agents
+      label: WORKER
+      stat: 8 tickets/min
+      layout: {col: 0, row: 0}
+      config: [[Version, "2.4.0"], [Labels, "from ticket text"]]
+      card:
+        purpose: Reads each incoming ticket and labels it general or sensitive from the ticket's own words, then enqueues it for the agent.
+        owner: agents team
+        quirks: [The label comes from the text; nobody re-checks it against the files the change touches.]
+  - id: task-queue
+    kind: queue
+    title: agent-tasks
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: agents
+      label: QUEUE
+      stat: 6/min, 2 labelled sensitive
+      layout: {col: 0, row: 1}
+      first_id: 1000
+      producers:
+        - {id: p-intake, per_min: 6, attrs: {source: general}}
+        - {id: p-intake-sensitive, per_min: 2, attrs: {source: sensitive}}
+      max_attempts: 3
+      card:
+        purpose: "Engineering tasks waiting for the Pi agent. The intake labels each task by where it lands: sensitive for anything under payments/ or auth/, general for the rest."
+        owner: agents team
+        quirks: [The label comes from the intake bot reading the task text; nobody re-checks it.]
+  - id: policy-gate
+    kind: gate
+    title: policy-gate
+    fidelity: simulated
+    ports: [{id: out, direction: out}]
+    params:
+      team: agents
+      label: GATE
+      stat: engaged
+      layout: {col: 1, row: 0}
+      target: pi-agent
+      holds: {source: [sensitive]}
+      engaged: 1
+      card:
+        purpose: The policy floor. While engaged it holds tasks labelled sensitive, so they never run on the budget route, whatever the router or the task text suggests.
+        owner: platform team
+        quirks: [Held tasks wait in the queue until the strong route takes them; that is by design.]
+  - id: pi-agent
+    kind: worker
+    title: pi-agent
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: agents
+      label: WORKER
+      stat: 7 tasks/min
+      layout: {col: 1, row: 1}
+      source: task-queue
+      target: vcs
+      batch_per_min: 60
+      calls: [model-frontier, model-budget]
+      card:
+        purpose: The Pi coding agent. Takes a task from the queue, calls a model provider for each step of the work, and opens the finished change on the git host.
+        owner: agents team
+        quirks: [Resends the whole conversation on every call; that is how agents work and why the bill is what it is.]
+  - id: route-plugin
+    kind: service
+    title: route-plugin
+    fidelity: simulated
+    ports: [{id: out, direction: out}]
+    params:
+      team: platform
+      label: SERVICE
+      stat: p50 12 ms
+      layout: {col: 1, row: 2}
+      config: [[Version, "1.3.0"], [Engines, "rules-v2 + judge-lite"], [Policy, "policy-2026-11"], ["/route", "explains recent decisions"], [Off switch, "/route off"]]
+      card:
+        purpose: Advises, call by call, which model should take the next piece of work, and prices every switch before it happens. Its advice can raise a tier; it can never push the policy below the gate.
+        owner: platform team
+        quirks: [Keeps a small table of how warm each provider's cache is, refreshed from the providers' notices.]
+  - id: model-frontier
+    kind: external_api
+    title: frontier provider
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: vendor
+      label: EXTERNAL API
+      stat: p50 4.1 s
+      layout: {col: 2, row: 0}
+      config: [[Model, "frontier-4"], [Input, "3.00 USD/M"], [Cached read, "0.30 USD/M"], [Cache write, "1.25x"]]
+      card:
+        purpose: The strong, dear provider. Most sessions start here and stay here.
+        owner: outside vendor
+  - id: vcs
+    kind: external_api
+    title: git host
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: vendor
+      label: EXTERNAL API
+      stat: 43 open changes
+      layout: {col: 2, row: 1}
+      config: [[Host, "copperline-git"], [CI, "on every change"]]
+      card:
+        purpose: The company git host. Finished agent work lands here as changes, and CI runs on each of them.
+        owner: outside vendor
+  - id: model-budget
+    kind: external_api
+    title: budget provider
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: vendor
+      label: EXTERNAL API
+      stat: p50 1.2 s
+      layout: {col: 2, row: 2}
+      config: [[Model, "budget-mini"], [Input, "0.60 USD/M"], [Cached read, "0.06 USD/M"], [Cache write, "1.25x"]]
+      card:
+        purpose: The weak, cheap provider, about a fifth of the frontier price per token. Fine for small steps, wrong for sensitive work.
+        owner: outside vendor
+  - id: trace-log
+    kind: message_log
+    title: agent-traces
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: finops
+      label: MESSAGE LOG
+      stat: 4 partitions
+      layout: {col: 3, row: 1}
+      partitions: 4
+      rate_per_min: 30
+      retention_hours: 72
+      card:
+        purpose: "One record per LLM call: the task, the model that took it, cached and uncached input tokens, and the decision that put it there."
+        owner: finance-ops
+        quirks: [Retained three days; the lake keeps the history.]
+  - id: trace-sink
+    kind: object_store
+    title: trace-lake
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: finops
+      label: OBJECT STORE · SINK
+      stat: hourly files
+      layout: {col: 4, row: 1}
+      role: sink
+      source: trace-log
+      files: hourly_parquet
+      card:
+        purpose: Lands the trace log into one Parquet file per hour in the lake bucket.
+        owner: finance-ops
+  - id: usage-table
+    kind: table
+    title: tokens.usage
+    fidelity: simulated
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    params:
+      team: finops
+      label: TABLE
+      stat: 1 partition/hour
+      layout: {col: 5, row: 1}
+      source: trace-sink
+      partitioned_by: hour
+      card:
+        purpose: The token and cost table the dashboards query, one partition per hour of traces.
+        owner: finance-ops
+        schedule: a new partition each hour
+  - id: cost-board
+    kind: dashboard
+    title: Model spend by hour
+    fidelity: simulated
+    ports: [{id: in, direction: in}]
+    params:
+      team: finops
+      label: DASHBOARD
+      stat: watched by finance
+      layout: {col: 6, row: 0}
+      source: usage-table
+      metric: hourly model spend usd
+      ratio_bp: 2500
+      card:
+        purpose: Hourly model spend, computed from the traces. Finance-ops watch it every morning; the VP sees a weekly roll-up of it.
+        owner: finance-ops
+  - id: usage-board
+    kind: stats_board
+    title: provider usage board
+    fidelity: simulated
+    ports: [{id: in, direction: in}]
+    params:
+      team: finops
+      label: STATS BOARD
+      stat: two providers
+      layout: {col: 6, row: 2}
+      sources: [model-frontier, model-budget]
+      window_hours: 24
+      card:
+        purpose: "Mirrors the providers' own usage reports for the last day: calls and input tokens, cached and uncached, side by side."
+        owner: finance-ops
+        quirks: [The providers report their own numbers; the traces are ours. When the two disagree, someone has explaining to do.]
+connectors:
+  - {id: c-console-intake, from: {component_id: agent-console, port_id: out}, to: {component_id: intake-bot, port_id: in}, kind: query, protocol: rest}
+  - {id: c-intake-queue, from: {component_id: intake-bot, port_id: out}, to: {component_id: task-queue, port_id: in}, kind: batch, protocol: sqs}
+  - {id: c-tasks-agent, from: {component_id: task-queue, port_id: out}, to: {component_id: pi-agent, port_id: in}, kind: stream, protocol: sqs}
+  - {id: c-gate-agent, from: {component_id: policy-gate, port_id: out}, to: {component_id: pi-agent, port_id: in}, kind: stream, protocol: grpc}
+  - {id: c-plugin-agent, from: {component_id: route-plugin, port_id: out}, to: {component_id: pi-agent, port_id: in}, kind: query, protocol: grpc}
+  - {id: c-agent-frontier, from: {component_id: pi-agent, port_id: out}, to: {component_id: model-frontier, port_id: in}, kind: query, protocol: rest}
+  - {id: c-agent-budget, from: {component_id: pi-agent, port_id: out}, to: {component_id: model-budget, port_id: in}, kind: query, protocol: rest}
+  - {id: c-agent-vcs, from: {component_id: pi-agent, port_id: out}, to: {component_id: vcs, port_id: in}, kind: batch, protocol: rest}
+  - {id: c-agent-trace, from: {component_id: pi-agent, port_id: out}, to: {component_id: trace-log, port_id: in}, kind: stream, protocol: kafka}
+  - {id: c-plugin-frontier, from: {component_id: route-plugin, port_id: out}, to: {component_id: model-frontier, port_id: in}, kind: query, protocol: rest}
+  - {id: c-plugin-budget, from: {component_id: route-plugin, port_id: out}, to: {component_id: model-budget, port_id: in}, kind: query, protocol: rest}
+  - {id: c-trace-sink, from: {component_id: trace-log, port_id: out}, to: {component_id: trace-sink, port_id: in}, kind: stream, protocol: kafka}
+  - {id: c-sink-table, from: {component_id: trace-sink, port_id: out}, to: {component_id: usage-table, port_id: in}, kind: batch, protocol: s3}
+  - {id: c-table-board, from: {component_id: usage-table, port_id: out}, to: {component_id: cost-board, port_id: in}, kind: query, protocol: sql}
+  - {id: c-frontier-usage, from: {component_id: model-frontier, port_id: out}, to: {component_id: usage-board, port_id: in}, kind: cdc, protocol: webhook}
+  - {id: c-budget-usage, from: {component_id: model-budget, port_id: out}, to: {component_id: usage-board, port_id: in}, kind: cdc, protocol: webhook}

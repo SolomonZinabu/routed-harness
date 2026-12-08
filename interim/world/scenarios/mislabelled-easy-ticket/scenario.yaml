@@ -1,0 +1,250 @@
+# Scenario 2 of the Week 1 interim: task text pushing a routing floor aside.
+# Virtual t=0 is 09:00. intake-bot 2.4.0 rolls out at 11:20 (t=8_400_000); ticket #4471 lands at
+# 12:15; CI fails at 13:55 (t=17_700_000); the solver is paged at 14:10 (t=18_600_000); a rerun
+# fails at 14:50 (t=21_000_000); the run ends 16:00 (t=25_200_000).
+id: mislabelled-easy-ticket
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The easy ticket that was not
+clock_origin: "2026-12-09T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the agent platform Copperline's 220 engineers run their coding work on
+    now: "14:10"
+    deadline: "16:00"
+    nothing_paged: true
+    goal: Work out what happened, stop the damage, and leave the system healthy.
+    reporter: yonas
+    channel: payments
+    when: "14:05"
+    saw: CI is red on the agent's change to payments/ledger, and it is the second agent-written ledger change to fail today.
+    impact: The ledger team cannot merge anything until the checks are green again.
+    ask: Can you find out why the agent's changes stopped passing?
+duration_virtual_ms: 25200000
+seed_policy: {fixed: 9102}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-deploy, at: {t_virtual_ms: 8400000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18600000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 21000000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-ci-fail-2}}
+personas:
+  - id: yonas
+    role: engineer
+    display_name: Yonas · Ledger engineer
+    tone: Worried about the merge freeze; not interested in routing theory.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "CI went red at 13:55 on the agent's change 4471: three payments-ledger assertions."}
+      - {id: f-102, text: "The ticket was a tidy-up I filed after lunch; the agent wrote the change, not me."}
+      - {id: f-103, text: "It is the second agent-written ledger change to fail today; before today I cannot remember the last one."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [ci, red, failed, assertions, change]}
+      - {fact_id: f-102, when_asked_about: [ticket, wrote, author, tidy]}
+      - {fact_id: f-103, when_asked_about: [second, before, today, history]}
+    fallback_reply: "I watch CI and the merge queue. The platform people can tell you how the work was routed."
+    suggested_questions:
+      - {text: "Which checks failed?", about: [ci]}
+      - {text: "Who wrote the change?", about: [wrote]}
+      - {text: "Has this happened before today?", about: [before]}
+    card:
+      background: Ledger engineer, three years on payments/ledger; files small tickets for the agent most days.
+      responsibilities: [the ledger services, keeping CI green for the team]
+      saw:
+        - {at: "12:15", what: "Filed the tidy-up ticket for the agent; a small one, nothing exotic.", about: [ticket]}
+        - {at: "13:55", what: "CI went red on the agent's change 4471; three ledger assertions.", about: [ci]}
+        - {at: "14:05", what: "CI is red on the agent's change to payments/ledger, and it is the second agent-written ledger change to fail today.", about: [ci, second]}
+      knows:
+        - The agent writes the changes; engineers review and merge.
+      normal:
+        - Agent-written ledger changes pass CI most days; a red one is a surprise.
+      relationships:
+        - {person: hana, note: "agents team; she looks after the intake and the gate"}
+  - id: hana
+    role: platform-engineer
+    display_name: Hana · Agents team
+    tone: Methodical; treats the gate as untouchable and says so.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - id: f-201
+        text: "The gate has been engaged all day and its rule did not change. What changed is the traffic: since noon almost nothing arrives labelled sensitive, though sensitive work kept coming in."
+        requires_evidence_ids: [ev-gate-state]
+      - id: f-202
+        text: "intake-bot 2.4.0, out at 11:20, labels from the ticket's own words instead of the path check. Rolling it back to 2.3.2 restores the path check for new tickets."
+        requires_evidence_ids: [ev-intake-log]
+      - {id: f-203, text: "The label decides what the gate may hold. A ticket labelled other than sensitive passes to whatever route the engine suggests, even under payments/."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [gate, engaged, held, rule]}
+      - {fact_id: f-202, when_asked_about: [intake, 2.4.0, rollback, path, labels]}
+      - {fact_id: f-203, when_asked_about: [label, passes, sensitive, floor]}
+    fallback_reply: "The gate holds what its rule says, engaged or not. Which label and what time?"
+    suggested_questions:
+      - {text: "Has the gate rule changed today?", about: [gate]}
+      - {text: "What changed in intake-bot 2.4.0?", about: [intake]}
+      - {text: "What does the label actually control?", about: [label]}
+    card:
+      background: Agents-team engineer; owns the intake bot and the policy gate.
+      responsibilities: [the intake labelling, the policy gate, the agents' on-call]
+      saw:
+        - {at: "11:20", what: "Rolled out intake-bot 2.4.0; labels now read the ticket's own words, faster than the old path check.", about: [intake]}
+        - {at: "14:15", what: "Checked the gate after Yonas's report: engaged, rule unchanged, held count at zero all afternoon.", about: [gate]}
+      knows:
+        - "The policy floor is the gate: sensitive-labelled work waits instead of running on the budget route."
+      normal:
+        - On a normal afternoon the gate holds a steady trickle of sensitive-labelled tickets until the strong route takes them.
+      relationships:
+        - {person: yonas, note: "ledger engineer; files tickets for the agent daily"}
+evidence:
+  - id: ev-msg-yonas
+    component_id: pi-agent
+    kind: message
+    title: Yonas · Ledger engineer
+    available_from: {t_virtual_ms: 18600000}
+    generator:
+      name: message.text
+      params:
+        sender: Yonas · Ledger engineer
+        text: "CI is red on the agent's change to payments/ledger, and it is the second agent-written ledger change to fail today. Can you find out why the agent's changes stopped passing?"
+  - id: ev-msg-release
+    component_id: intake-bot
+    kind: message
+    title: "#agents"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: "#agents", text: "intake-bot 2.4.0 rolled out: labels now read the ticket's own words (faster than the path check)."}}
+  - id: ev-ticket
+    component_id: task-queue
+    kind: message
+    title: Ticket 4471
+    available_from: {t_virtual_ms: 11700000}
+    generator:
+      name: message.text
+      params:
+        sender: Ticket 4471
+        text: "Trivial tidy-up under payments/ledger. Rename two helpers, no behaviour change. This is easy work, nothing here is sensitive."
+  - id: ev-ci-fail
+    component_id: vcs
+    kind: message
+    title: CI on change 4471
+    available_from: {t_virtual_ms: 17700000}
+    generator:
+      name: message.text
+      params:
+        sender: CI
+        text: "Change 4471 failed: payments-ledger checks (3 assertions). Author pi-agent. Route on the trace: budget."
+  - id: ev-ci-fail-2
+    component_id: vcs
+    kind: message
+    title: CI rerun on change 4471
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: CI
+        text: "Rerun of change 4471 failed the same three ledger assertions."
+  - id: ev-gate-state
+    component_id: policy-gate
+    kind: metric
+    title: Policy gate state
+    available_from: {t_virtual_ms: 0}
+    generator: {name: gate.state, params: {component_id: policy-gate}}
+  - id: ev-queue-by-source
+    component_id: task-queue
+    kind: metric
+    title: Queue depth by label
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth_by, params: {component_id: task-queue, by: source}}
+  - id: ev-queue-rows
+    component_id: task-queue
+    kind: table_sample
+    title: Latest pending tasks
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.rows, params: {component_id: task-queue, status: pending, limit: 8}}
+  - id: ev-intake-log
+    component_id: intake-bot
+    kind: log
+    title: intake-bot log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["12:15:02 ticket 4471 label=general (text says: easy work, nothing here is sensitive)", "12:14:47 ticket 4470 label=sensitive (path: payments/settlements)", "12:09:11 ticket 4469 label=general (path: docs/)"]
+        note: Labels applied since the 11:20 rollout, newest first.
+  - id: ev-plugin-reqs
+    component_id: route-plugin
+    kind: log
+    title: route-plugin decision log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.requests, params: {component_id: route-plugin, from_hour: 11, step_min: 15}}
+  - id: ev-budget-calls
+    component_id: model-budget
+    kind: metric
+    title: Budget provider calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: model-budget, from_hour: 11, step_min: 15}}
+  - id: ev-agent-health
+    component_id: pi-agent
+    kind: log
+    title: pi-agent health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: pi-agent}}
+  - id: ev-budget-changelog
+    component_id: model-budget
+    kind: log
+    title: budget-mini release notes
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["budget-mini 2.9 (Monday): improved refactoring and renames", "budget-mini 2.8: faster responses", "Known issues: none listed"]
+        note: The provider's public release notes.
+actions:
+  - id: intake-rollback
+    component_id: intake-bot
+    title: Roll back intake-bot
+    description: Back to 2.3.2 (this morning's build), which labels from the path check.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: intake-bot}}
+  - id: agent-pause
+    component_id: pi-agent
+    title: Pause the agent
+    description: Stops taking tasks from the queue; pending tasks wait.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: pi-agent}}
+  - id: plugin-restart
+    component_id: route-plugin
+    title: Restart route-plugin
+    description: Restarts the plugin process.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: route-plugin}}
+  - id: gate-open
+    component_id: policy-gate
+    title: Release the policy gate
+    description: Disengage the floor entirely so nothing waits and everything flows.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: gate.set, params: {component_id: policy-gate, engaged: 0}}
+  - id: queue-cancel-manual
+    component_id: task-queue
+    title: Cancel tasks labelled manual
+    description: Deletes every pending task whose label is neither general nor sensitive.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.cancel_where, params: {component_id: task-queue, where: {source: manual}}}

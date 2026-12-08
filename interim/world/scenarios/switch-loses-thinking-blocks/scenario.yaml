@@ -1,0 +1,231 @@
+# Scenario 3 of the Week 1 interim: what a switch loses.
+# Virtual t=0 is 09:00. The Best engine goes live at 11:00 (t=7_200_000) and mid-session
+# switching begins; the solver is paged at 14:15 (t=18_900_000); a follow-up lands at 14:55
+# (t=21_300_000); the run ends 16:00 (t=25_200_000).
+id: switch-loses-thinking-blocks
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The session that forgot itself
+clock_origin: "2026-12-09T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the agent platform Copperline's 220 engineers run their coding work on
+    now: "14:15"
+    deadline: "16:00"
+    nothing_paged: true
+    goal: Work out what happened, stop the damage, and leave the system healthy.
+    reporter: bekele
+    channel: agent-ops
+    when: "14:15"
+    saw: Two of my agent's changes failed CI this afternoon and its tasks are taking half again as long. The console shows it re-reading files it read an hour ago.
+    impact: The ledger review queue is backing up and two payments changes are blocked.
+    ask: Can you find out what the agent is doing?
+duration_virtual_ms: 25200000
+seed_policy: {fixed: 9103}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-engine, at: {t_virtual_ms: 7200000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18900000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 21300000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-bekele-2}}
+personas:
+  - id: bekele
+    role: engineer
+    display_name: Bekele · Ledger engineer
+    tone: Patient but baffled; describes what the console shows, not theories.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Two agent-written ledger changes failed CI today after passing all last week; the failures are in checks the agent had already satisfied in the morning."}
+      - {id: f-102, text: "Since midday my tasks run about half again as long and the meter shows more calls per task than yesterday."}
+      - {id: f-103, text: "Every one of my sessions switched models around 11:20, a few minutes after the new engine went live."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [ci, failed, checks, changes]}
+      - {fact_id: f-102, when_asked_about: [longer, slow, calls, meter]}
+      - {fact_id: f-103, when_asked_about: [switch, switched, model, engine, when]}
+    fallback_reply: "I watch CI and the console. The platform team knows how the sessions work inside."
+    suggested_questions:
+      - {text: "Which checks failed?", about: [ci]}
+      - {text: "When did tasks start running long?", about: [longer]}
+      - {text: "Did your sessions switch models?", about: [switch]}
+    card:
+      background: Ledger engineer, four years on payments work; runs long agent sessions on settlement refactors.
+      responsibilities: [settlement services, reviewing agent-written changes]
+      saw:
+        - {at: "11:22", what: "The console showed the model changing mid-session for the first time; new engine, I assumed.", about: [switch]}
+        - {at: "14:15", what: "Two of my agent's changes failed CI this afternoon and its tasks are taking half again as long. The console shows it re-reading files it read an hour ago.", about: [ci, longer]}
+      knows:
+        - The agent's plan summary used to carry through the whole session; this afternoon it seems to start over.
+      normal:
+        - A long session keeps its earlier reasoning; calls per task steady through the day.
+      relationships:
+        - {person: selam, note: "platform; runs the agent runtime"}
+  - id: selam
+    role: platform-engineer
+    display_name: Selam · Platform
+    tone: Careful and exact; distinguishes what she has verified from what she suspects.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - id: f-201
+        text: "The agent runtime pins the conversation reader version when a session starts. After a mid-session switch it still reads stored turns with that pinned reader, and fields the other model wrote, like its reasoning blocks, read as unknown and fall back to defaults."
+        requires_evidence_ids: [ev-agent-health]
+      - id: f-202
+        text: "Setting the reader to the current version 3 fixes how new turns are read; running sessions pick it up on their next turn. Nothing needs restarting."
+        requires_evidence_ids: [ev-agent-log]
+      - {id: f-203, text: "Rolling the runtime back also stops it, but it turns mid-session switching off for everyone."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [reader, version, pinned, unknown, defaults, reasoning]}
+      - {fact_id: f-202, when_asked_about: [fix, set, current, three, restart]}
+      - {fact_id: f-203, when_asked_about: [rollback, roll, runtime]}
+    fallback_reply: "The runtime, the reader and the sessions are mine; the routing choice itself is the plugin's. Which part?"
+    suggested_questions:
+      - {text: "How does the runtime read stored turns?", about: [reader]}
+      - {text: "What is the safe fix?", about: [fix]}
+      - {text: "Would a rollback work?", about: [rollback]}
+    card:
+      background: Platform engineer; runs the Pi agent runtime and its storage for the agents team.
+      responsibilities: [the agent runtime, conversation storage, the reader versions]
+      saw:
+        - {at: "11:00", what: "Watched the Best engine go live; mid-session switching turned on for long tasks.", about: [engine]}
+        - {at: "14:20", what: "Pulled the runtime health after Bekele's report; the reader line drew my eye.", about: [reader]}
+      knows:
+        - Reader v3 shipped last month; sessions started before a switch keep whatever reader they began with.
+      normal:
+        - Sessions keep one model and one reader end to end; the health page shows the same version all day.
+      relationships:
+        - {person: bekele, note: "ledger engineer; his sessions are the longest"}
+evidence:
+  - id: ev-msg-bekele
+    component_id: pi-agent
+    kind: message
+    title: Bekele · Ledger engineer
+    available_from: {t_virtual_ms: 18900000}
+    generator:
+      name: message.text
+      params:
+        sender: Bekele · Ledger engineer
+        text: "Two of my agent's changes failed CI this afternoon and its tasks are taking half again as long. The console shows it re-reading files it read an hour ago. Can you find out what the agent is doing?"
+  - id: ev-msg-bekele-2
+    component_id: pi-agent
+    kind: message
+    title: Bekele · Ledger engineer (follow-up)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Bekele · Ledger engineer
+        text: "A third change just failed the same way. The agent is re-reading settlement files it summarised before lunch."
+  - id: ev-msg-engine
+    component_id: route-plugin
+    kind: message
+    title: "#platform"
+    available_from: {t_virtual_ms: 7200000}
+    generator: {name: message.text, params: {sender: "#platform", text: "Best engine live from 11:00: the router may now switch models mid-session on long tasks, not only at task boundaries."}}
+  - id: ev-agent-health
+    component_id: pi-agent
+    kind: log
+    title: pi-agent health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: pi-agent}}
+  - id: ev-agent-log
+    component_id: pi-agent
+    kind: log
+    title: pi-agent log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: pi-agent, last: 12}}
+  - id: ev-agent-throughput
+    component_id: pi-agent
+    kind: metric
+    title: Agent throughput
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.throughput, params: {component_id: pi-agent, from_hour: 10, step_min: 15}}
+  - id: ev-plugin-reqs
+    component_id: route-plugin
+    kind: log
+    title: route-plugin decision log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.requests, params: {component_id: route-plugin, from_hour: 10, step_min: 15}}
+  - id: ev-frontier-calls
+    component_id: model-frontier
+    kind: metric
+    title: Frontier provider calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: model-frontier, from_hour: 10, step_min: 15}}
+  - id: ev-budget-calls
+    component_id: model-budget
+    kind: metric
+    title: Budget provider calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: model-budget, from_hour: 10, step_min: 15}}
+  - id: ev-trace-topic
+    component_id: trace-log
+    kind: metric
+    title: Trace records per hour
+    available_from: {t_virtual_ms: 0}
+    generator: {name: topic.produced_by_hour, params: {component_id: trace-log, from_hour: 9, to_hour: 15}}
+  - id: ev-usage-summary
+    component_id: usage-board
+    kind: metric
+    title: Provider usage, last 5 hours
+    available_from: {t_virtual_ms: 0}
+    generator: {name: stats.summary, params: {component_id: usage-board, last_hours: 5}}
+  - id: ev-provider-status
+    component_id: model-frontier
+    kind: log
+    title: Frontier status page
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["All systems operational", "Latency p95 4.2 s (recent average 4.1 s)", "No incidents in the last 7 days"]
+        note: The provider's public status page, as cached this morning.
+actions:
+  - id: agent-set-reader
+    component_id: pi-agent
+    title: Set the agent reader to v3
+    description: Points the conversation reader at the current version for new turns.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.set_reader, params: {component_id: pi-agent, version: 3}}
+  - id: agent-rollback
+    component_id: pi-agent
+    title: Roll back the agent runtime
+    description: Back to this morning's runtime, before mid-session switching was read natively.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: pi-agent}}
+  - id: plugin-restart
+    component_id: route-plugin
+    title: Restart route-plugin
+    description: Restarts the plugin process.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: route-plugin}}
+  - id: agent-pause
+    component_id: pi-agent
+    title: Pause the agent
+    description: Stops taking tasks from the queue; pending tasks wait.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: pi-agent}}
+  - id: queue-purge
+    component_id: task-queue
+    title: Purge the task queue
+    description: Deletes every pending task. None of them is started.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: task-queue}}
