@@ -13,6 +13,9 @@ interim/world/scenarios/*/world.yaml
 # Personal study guide, not a deliverable.
 START-HERE.md
 
+# Local editor MCP config (the tutor's swan-author connection).
+.vscode/
+
 # Never secrets or local state.
 .env
 .venv/

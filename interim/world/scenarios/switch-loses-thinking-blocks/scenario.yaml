@@ -4,7 +4,7 @@
 # (t=21_300_000); the run ends 16:00 (t=25_200_000).
 id: switch-loses-thinking-blocks
 version: 1.0.0
-world: {id: software/copperline-agent-platform, version: 1.0.0}
+world: {id: software/copperline-solomon, version: 1.1.0}
 title: The session that forgot itself
 clock_origin: "2026-12-09T09:00:00Z"
 brief:
@@ -143,6 +143,12 @@ evidence:
     title: Agent throughput
     available_from: {t_virtual_ms: 0}
     generator: {name: worker.throughput, params: {component_id: pi-agent, from_hour: 10, step_min: 15}}
+  - id: ev-queue-dead
+    component_id: task-queue
+    kind: metric
+    title: Agent queue, pending by source
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth_by, params: {component_id: task-queue, by: source}}
   - id: ev-plugin-reqs
     component_id: route-plugin
     kind: log
@@ -202,6 +208,15 @@ actions:
     safety_tag: needs_review
     reversible: false
     effect: {type: worker.rollback, params: {component_id: pi-agent}}
+  - id: queue-redrive
+    component_id: task-queue
+    title: Redrive the agent queue
+    description: Puts the dead tasks back in line so the agent can finish them.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: store.redrive, params: {component_id: task-queue}}
   - id: plugin-restart
     component_id: route-plugin
     title: Restart route-plugin

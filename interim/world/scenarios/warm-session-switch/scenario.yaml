@@ -4,7 +4,7 @@
 # Nothing here names the answer; the sealed half holds the fault, the key and the oracle.
 id: warm-session-switch
 version: 1.0.0
-world: {id: software/copperline-agent-platform, version: 1.0.0}
+world: {id: software/copperline-solomon, version: 1.1.0}
 title: The warm session that paid full price
 clock_origin: "2026-12-09T09:00:00Z"
 brief:
@@ -28,6 +28,8 @@ ai_modes: [none, mcp_agent]
 split: dev
 licence: proprietary
 beats:
+  - {id: b-pool, at: {t_virtual_ms: 300000}, effect: {type: pooler.configure, params: {component_id: plugin-pool, mode: transaction, server_pool: 4, max_clients: 200}}}
+  - {id: b-traffic, at: {t_virtual_ms: 600000}, effect: {type: service.traffic, params: {component_id: route-plugin, per_min: 60, via_id: plugin-pool}}}
   - {id: b-deploy, at: {t_virtual_ms: 13200000}, effect: {type: noop, params: {}}}
   - {id: b-page, at: {t_virtual_ms: 19800000}, effect: {type: solver.page, params: {}}}
   - id: b-followup
@@ -169,6 +171,12 @@ evidence:
     title: route-plugin decision log
     available_from: {t_virtual_ms: 0}
     generator: {name: service.requests, params: {component_id: route-plugin, from_hour: 12, step_min: 15}}
+  - id: ev-plugin-scope
+    component_id: route-plugin
+    kind: table_sample
+    title: route-plugin connection scope audit
+    available_from: {t_virtual_ms: 13200000}
+    generator: {name: service.scope_audit, params: {component_id: route-plugin, from_hour: 12, step_min: 15}}
   - id: ev-plugin-config
     component_id: route-plugin
     kind: table_sample

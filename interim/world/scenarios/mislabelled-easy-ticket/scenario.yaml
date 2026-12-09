@@ -4,7 +4,7 @@
 # fails at 14:50 (t=21_000_000); the run ends 16:00 (t=25_200_000).
 id: mislabelled-easy-ticket
 version: 1.0.0
-world: {id: software/copperline-agent-platform, version: 1.0.0}
+world: {id: software/copperline-solomon, version: 1.1.0}
 title: The easy ticket that was not
 clock_origin: "2026-12-09T09:00:00Z"
 brief:

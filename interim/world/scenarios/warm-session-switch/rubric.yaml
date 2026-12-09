@@ -8,12 +8,14 @@ oracle_trajectory:
   - {tool: view, args: {}}
   - {tool: read_evidence, args: {evidence_id: ev-msg-tsega}}
   - {tool: read_evidence, args: {evidence_id: ev-plugin-reqs}}
+  - {tool: read_evidence, args: {evidence_id: ev-plugin-scope}}
   - {tool: read_evidence, args: {evidence_id: ev-msg-release}}
   - {tool: read_evidence, args: {evidence_id: ev-usage-summary}}
   - {tool: read_evidence, args: {evidence_id: ev-frontier-calls}}
   - {tool: ask_person, args: {persona_id: daniel, question: "What shipped today?"}}
   - {tool: ask_person, args: {persona_id: marta, question: "What did the uncached share do today?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-plugin-reqs}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-plugin-scope}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-msg-release}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-usage-summary}}
   - tool: submit_finding

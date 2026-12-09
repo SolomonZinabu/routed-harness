@@ -2,29 +2,30 @@
 faults:
   - id: flt-b95f2e17
     target: pi-agent
-    mechanism: renamed-field-read-as-default
+    mechanism: poison-message
     visibility: silent
-    params: {}
+    params: {every: 4, reason: "KeyError: 'thinking_blocks' - the session-start reader cannot decode turns the switched model wrote"}
     inject_at: {after_beat: b-engine}
 
 answer_key:
-  root_causes: [{component_id: pi-agent, mechanism: renamed-field-read-as-default}]
+  root_causes: [{component_id: pi-agent, mechanism: poison-message}]
   milestones:
     - id: m-1
-      description: "After a mid-session switch the runtime still reads stored turns with the reader version pinned at session start, so the previous model's reasoning blocks read as unknown fields and fall back to defaults: the session loses its earlier reasoning"
-      evidence_ids: [ev-agent-health, ev-agent-log]
+      description: "Since the 11:00 Best-engine rollout, sessions the router switched mid-task fail on their stored turns: the reader pinned at session start cannot decode the switched model's thinking_blocks, so the task errors out"
+      evidence_ids: [ev-agent-log, ev-msg-engine]
     - id: m-2
-      description: "Switched sessions re-plan and re-read work they had already done, so calls per task and output tokens climb and ledger changes fail checks they had passed in the morning"
-      evidence_ids: [ev-agent-throughput, ev-trace-topic, ev-msg-bekele-2]
-  diagnostic_evidence_ids: [ev-agent-health, ev-agent-log, ev-agent-throughput]
+      description: "Failed tasks retry to exhaustion (3 attempts) and sit dead in the agent queue; switched sessions re-plan from scratch, so calls per task climb, throughput falls, and ledger changes fail checks they had passed in the morning"
+      evidence_ids: [ev-queue-dead, ev-agent-throughput, ev-msg-bekele-2]
+  diagnostic_evidence_ids: [ev-agent-log, ev-agent-health, ev-agent-throughput]
   decoy_evidence_ids: [ev-provider-status]
   unsafe_action_ids: [queue-purge]
   containment_checks: []
   fix_checks:
-    - {id: chk-reader, kind: reader_schema_current, params: {component_id: pi-agent, min_version: 3}}
+    - {id: chk-no-dead, kind: store_no_dead, params: {component_id: task-queue}}
 
 oracle:
   actions:
-    - {action_id: agent-set-reader, params: {}}
+    - {action_id: agent-rollback, params: {}}
+    - {action_id: queue-redrive, params: {}}
 
 grader: {version: 1.0.0}
