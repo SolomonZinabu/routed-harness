@@ -1,53 +1,72 @@
-"""RoutedPi: run Pi with the virtual model `routed/auto` inside the task container.
+"""RoutedPi: harbor's Pi agent with the routed plugin mounted as its extension.
 
-Skeleton mirroring the reference build's shape: a SafePi subclass that
-- parses the virtual model name `routed/auto`,
-- resolves BOTH providers' credentials into the routed connection (the virtual
-  model has no credential of its own),
-- uploads plugin/src + policy/ + prices/ into the container, npm-ci's them,
-- starts Pi with `--extension <remote>/plugin/src/index.ts`.
+Subclasses harbor.agents.installed.pi.Pi (Harbor 0.28.0):
+- build_cli_flags() appends `--extension <remote>/plugin/src/index.ts`, so every
+  Pi run inside the task container boots with the router attached;
+- install() uploads plugin/src, policy/ and prices/ into the container and
+  npm-installs the plugin's dependencies;
+- ROUTED_ENGINE (rules | jev) picks the decision engine at run time.
 
-TODO (routed_pi): pin the Harbor + agent-adapter versions, import the real
-SafePi/BaseEnvironment from the pinned packages (import paths land with the
-pinned versions), and record both versions in README.md.
+Config A and B (pinned models) run through plain harbor Pi; only Best uses
+RoutedPi. Versions this file is written against (README pins):
+Harbor 0.28.0, Pi @earendil-works/pi-coding-agent 1.6.1.
 """
 
+from __future__ import annotations
+
 import os
+import shlex
 from pathlib import Path
 
+from harbor.agents.installed.pi import Pi
+
 REPO = Path(__file__).resolve().parents[1]
-REMOTE_ROOT = "/tmp/routed-harness"
-EXTENSION = f"{REMOTE_ROOT}/plugin/src/index.ts"
+REMOTE_ROOT = Path("/tmp/routed-harness")
+EXTENSION = REMOTE_ROOT / "plugin" / "src" / "index.ts"
 PACKAGE_FILES = ("plugin/package.json", "plugin/tsconfig.json")
 SOURCE_DIRS = ("plugin/src", "policy", "prices")
 
 
-def routed_provider_keys(engine: str = None) -> list[str]:
-    """The env var names whose values the routed connection needs, per engine."""
-    engine = engine or os.environ.get("ROUTED_ENGINE", "rules")
-    keys = []
-    if os.environ.get("GEMINI_API_KEY"):
-        keys.append("GEMINI_API_KEY")
-    if os.environ.get("OPENROUTER_API_KEY"):
-        keys.append("OPENROUTER_API_KEY")
-    if os.environ.get("ZAI_API_KEY"):
-        keys.append("ZAI_API_KEY")
-    return keys
+def _load_dotenv(path: Path | None = None) -> dict[str, str]:
+    """Minimal .env reader (values never logged)."""
+    env_file = path or REPO / ".env"
+    out: dict[str, str] = {}
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                name, value = line.split("=", 1)
+                out[name.strip()] = value.strip()
+    return out
 
 
-class RoutedPi:  # TODO: subclass SafePi from the pinned Harbor agent adapter
-    """Run Pi with the virtual model `routed/auto` inside the task container."""
+def routed_env() -> dict[str, str]:
+    """The plugin's runtime env: engine choice plus every provider key present.
 
-    def _parse_model_name(self, model_name: str):
-        # Harbor only strips prefixes for providers it already knows about.
-        if model_name == "routed/auto":
-            return "routed", "auto"
-        raise NotImplementedError("wire to super()._parse_model_name with the pinned adapter")
+    Real environment variables win over .env, so CI can override without
+    touching the file.
+    """
+    dotenv = _load_dotenv()
+    env = {"ROUTED_ENGINE": os.environ.get("ROUTED_ENGINE") or dotenv.get("ROUTED_ENGINE") or "rules"}
+    for name in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "ZAI_API_KEY"):
+        value = os.environ.get(name) or dotenv.get(name)
+        if value:
+            env[name] = value
+    return env
+
+
+class RoutedPi(Pi):
+    """Pi with the router mounted: the virtual model `routed/auto`."""
 
     def build_cli_flags(self) -> str:
-        # TODO: f"{super().build_cli_flags()} --extension {shlex.quote(EXTENSION)}"
-        raise NotImplementedError
+        flags = f"{super().build_cli_flags()} --extension {shlex.quote(EXTENSION.as_posix())}".strip()
+        return flags
 
     async def install(self, environment) -> None:
-        """Upload the plugin sources and npm ci them in the container."""
-        raise NotImplementedError("wire to environment.upload_dir / upload_file with the pinned adapter")
+        await super().install(environment)
+        dirs = " ".join(shlex.quote((REMOTE_ROOT / p).as_posix()) for p in SOURCE_DIRS)
+        await self.exec_as_agent(environment, command=f"mkdir -p {dirs}")
+        for path in SOURCE_DIRS:
+            await environment.upload_dir(REPO / path, (REMOTE_ROOT / path).as_posix())
+        for path in PACKAGE_FILES:
+            await environment.upload_file(REPO / path, (REMOTE_ROOT / path).as_posix())

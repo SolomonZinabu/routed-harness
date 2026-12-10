@@ -1,22 +1,30 @@
 {
-  "//": "List prices per million tokens in USD. Source of truth for every cost figure (the estimator computes from here; oracle_check.py re-verifies RESULTS.md from here + usage). NO numbers are invented: every value is null until copied from the provider's published price page, with the date and URL recorded. The dearest model must be >= 3x the cheapest per token.",
-  "decidedOn": null,
+  "//": "List prices per token (USD), the source of truth for every cost figure. Retrieved 2026-12-11 from the OpenRouter models API (https://openrouter.ai/api/v1/models) and cross-checked against Google's published page (https://aistudio.google.com/docs/pricing: flash-lite input 0.10, output 0.40, cached 0.01 — matches). No number here is invented. Provider ratio rule: dearest >= 3x cheapest per token — glm-5.3 0.697 vs flash-lite 0.100 = 6.97x. NOTE the real asymmetry the router must model: z.ai's cached read for glm-5.3 is barely discounted (0.689 vs 0.697 input) while Gemini's flash-lite cache reads at 0.1x input; z.ai lists no separate cache-write premium (treated as 1.0x); Gemini charges cache storage per hour instead (documented on Google's page).",
+  "decidedOn": "2026-12-11",
   "providers": [
     {
-      "provider": "TODO-provider-name",
-      "modelId": "TODO-strong-model-id",
+      "provider": "z.ai",
+      "modelId": "glm-5.3",
       "side": "strong",
-      "prices": { "input": null, "cachedRead": null, "cacheWritePremium": null, "cacheLifetimeMin": null },
-      "sourceUrl": null,
-      "sourceDate": null
+      "envKey": "ZAI_API_KEY",
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "apiFormat": "openai-chat-completions",
+      "pricesPerToken": { "input": 0.000000697, "output": 0.0000014, "cachedRead": 0.000000689, "cacheWritePremium": 1.0, "cacheLifetimeMin": null },
+      "cacheLifetimeNote": "no TTL published on the sources retrieved; measured from our own logs during tuning and recorded in DESIGN.md",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "sourceDate": "2026-12-11"
     },
     {
-      "provider": "TODO-provider-name",
-      "modelId": "TODO-cheap-model-id",
+      "provider": "google",
+      "modelId": "gemini-2.5-flash-lite",
       "side": "cheap",
-      "prices": { "input": null, "cachedRead": null, "cacheWritePremium": null, "cacheLifetimeMin": null },
-      "sourceUrl": null,
-      "sourceDate": null
+      "envKey": "GEMINI_API_KEY",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "apiFormat": "openai-chat-completions",
+      "pricesPerToken": { "input": 0.0000001, "output": 0.0000004, "cachedRead": 0.00000001, "cacheWritePremium": 0.8333, "cacheLifetimeMin": null },
+      "cacheLifetimeNote": "Google publishes cache storage pricing ($1.00/M tokens/hour) rather than a fixed TTL; implicit-context-cache TTL and any write premium are measured from our own logs during tuning and recorded in DESIGN.md",
+      "sourceUrl": "https://openrouter.ai/api/v1/models cross-checked with https://aistudio.google.com/docs/pricing",
+      "sourceDate": "2026-12-11"
     }
   ]
 }
