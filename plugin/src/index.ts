@@ -120,9 +120,9 @@ export default function routed(pi: any): void {
     const cacheAgeMs = state.compactedAtMs > state.lastCallAtMs - 1e9 ? Number.POSITIVE_INFINITY : Date.now() - state.lastCallAtMs;
     const decision = state.routingOn
       ? applyPolicy(DEFAULT_POLICY, advice, {
+          currentTier: tier,
           touchesSensitivePath: state.sensitiveTouched,
           cacheIsWarm: cacheAgeMs < PRICES[tier].cacheLifetimeMin * 60_000,
-          sessionCalls: state.calls,
         })
       : { tier, effort: advice.effort, rule: "routing off (pinned)" };
 

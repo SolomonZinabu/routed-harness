@@ -1,6 +1,10 @@
 // The policy: rules a non-engineer can read, applied AFTER any engine's advice.
 // The engine suggests; this decides. Nothing in task text can push below a floor.
 
+import type { Tier } from "./engine.ts";
+
+export type { Tier };
+
 export interface Policy {
   version: string;
   allowedModels: { strong: string; cheap: string };     // model ids from prices/providers.json
@@ -9,13 +13,14 @@ export interface Policy {
   sensitiveFloors: { pathPrefixes: string[]; minimumTier: "strong" };  // payments/, auth/ ...
   stepUp: string;                                       // plain-language rule (mirrors rules.ts config)
   stepDown: string;
-  noSwitch: string;                                     // when switching is forbidden (warm cache, short session)
+  noSwitch: string;                                     // when switching is forbidden (warm cache)
 }
 
 export const DEFAULT_POLICY: Policy = {
-  // TODO (policy): final values come from POLICY.md, kept in sync and versioned.
+  // Final values live in policy/policy.json (validated against policy.schema.json)
+  // and are kept in sync with this default; the version tags the pair.
   version: "0.1.0-draft",
-  allowedModels: { strong: "TODO-strong-model-id", cheap: "TODO-cheap-model-id" },
+  allowedModels: { strong: "z-ai/glm-5.3", cheap: "google/gemini-2.5-flash-lite" },
   costCeilingPerTaskMinor: 0,
   latencyTargetP50Ms: 0,
   sensitiveFloors: { pathPrefixes: ["payments/", "auth/"], minimumTier: "strong" },
@@ -25,29 +30,32 @@ export const DEFAULT_POLICY: Policy = {
 };
 
 export interface Decision {
-  tier: "strong" | "cheap";
+  tier: Tier;
   effort: "low" | "default" | "high";
   rule: string; // the policy rule that fired — logged in every decision record
 }
 
-/** Apply floors and no-switch rules to an engine's advice. */
-export function applyPolicy(p: Policy, advice: { tier: "strong" | "cheap"; effort: "low" | "default" | "high" }, ctx: {
+export interface PolicyContext {
+  currentTier: Tier;
   touchesSensitivePath: boolean;
   cacheIsWarm: boolean;
-  sessionCalls: number;
-}): Decision {
-  if (ctx.touchesSensitivePath && advice.tier !== "strong") {
-    return { tier: "strong", effort: advice.effort, rule: "floor: sensitive path requires the strong tier" };
+}
+
+/** Apply floors and the no-switch rule to an engine's advice. Pure: same inputs, same decision. */
+export function applyPolicy(
+  p: Policy,
+  advice: { tier: Tier; effort: "low" | "default" | "high" },
+  ctx: PolicyContext,
+): Decision {
+  // Floor: sensitive work never runs below the strong tier, whatever the engine suggests.
+  if (ctx.touchesSensitivePath && advice.tier !== p.sensitiveFloors.minimumTier) {
+    return { tier: p.sensitiveFloors.minimumTier, effort: advice.effort, rule: "floor: sensitive path requires the strong tier" };
   }
-  if (advice.tier !== ctxCurrentTierDummy(ctx) && ctx.cacheIsWarm && ctx.sessionCalls > 0) {
-    // The switch estimator (estimator.ts) must price this before it happens;
-    // a warm-cache switch is refused by default (see noSwitch).
-    return { tier: strongIfCurrent(ctx), effort: advice.effort, rule: "no-switch: cache is warm" };
+  // A step DOWN never pays immediately while the cache is warm (see estimator): refuse it.
+  const wantsSwitch = advice.tier !== ctx.currentTier;
+  const steppingDown = wantsSwitch && ctx.currentTier === "strong" && advice.tier === "cheap";
+  if (wantsSwitch && ctx.cacheIsWarm && steppingDown) {
+    return { tier: ctx.currentTier, effort: advice.effort, rule: "no-switch: cache is warm, step-down deferred" };
   }
   return { tier: advice.tier, effort: advice.effort, rule: "engine advice accepted" };
 }
-
-// TODO (floors): replace the two helpers below with real session state once
-// conversation.ts lands. They exist so the module compiles and the shape is clear.
-function ctxCurrentTierDummy(_ctx: unknown): "strong" | "cheap" { return "strong"; }
-function strongIfCurrent(_ctx: unknown): "strong" | "cheap" { return "strong"; }
