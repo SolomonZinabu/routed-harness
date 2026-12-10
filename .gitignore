@@ -26,3 +26,9 @@ Thumbs.db
 .DS_Store
 ~$*
 /delivery-challanage
+
+# Plugin build artifacts
+plugin/node_modules/
+__pycache__/
+*.pyc
+eval/uv.lock

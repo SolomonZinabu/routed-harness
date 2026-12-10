@@ -1,0 +1,14 @@
+{
+  "name": "routed-harness-plugin",
+  "version": "0.1.0",
+  "description": "A model router for the Pi coding agent: two engines behind one interface, a readable policy, every switch priced before it happens.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

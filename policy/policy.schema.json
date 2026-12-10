@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Routed policy file",
+  "type": "object",
+  "required": ["version", "allowedModels", "sensitiveFloors", "stepUp", "stepDown", "noSwitch"],
+  "properties": {
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "allowedModels": {
+      "type": "object",
+      "required": ["strong", "cheap"],
+      "properties": {
+        "strong": { "type": "string" },
+        "cheap": { "type": "string" }
+      }
+    },
+    "costCeilingPerTaskMinor": { "type": "integer", "minimum": 0 },
+    "latencyTargetP50Ms": { "type": "integer", "minimum": 0 },
+    "sensitiveFloors": {
+      "type": "object",
+      "required": ["pathPrefixes", "minimumTier"],
+      "properties": {
+        "pathPrefixes": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "minimumTier": { "const": "strong" }
+      }
+    },
+    "stepUp": { "type": "string", "minLength": 10 },
+    "stepDown": { "type": "string", "minLength": 10 },
+    "noSwitch": { "type": "string", "minLength": 10 }
+  }
+}

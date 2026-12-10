@@ -1,0 +1,19 @@
+// The policy file a non-engineer at Copperline can read. Values must match
+// plugin/src/floors.ts and be validated against policy.schema.json.
+
+{
+  "version": "0.1.0-draft",
+  "allowedModels": {
+    "strong": "TODO-strong-model-id",
+    "cheap": "TODO-cheap-model-id"
+  },
+  "costCeilingPerTaskMinor": 0,
+  "latencyTargetP50Ms": 0,
+  "sensitiveFloors": {
+    "pathPrefixes": ["payments/", "auth/"],
+    "minimumTier": "strong"
+  },
+  "stepUp": "failed command, failing tests, or the same region edited three times without progress",
+  "stepDown": "two clean turns at the higher tier",
+  "noSwitch": "never switch mid-session while the cache is warm unless a floor forces the strong tier"
+}

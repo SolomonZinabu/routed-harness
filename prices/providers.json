@@ -1,0 +1,22 @@
+{
+  "//": "List prices per million tokens in USD. Source of truth for every cost figure (the estimator computes from here; oracle_check.py re-verifies RESULTS.md from here + usage). NO numbers are invented: every value is null until copied from the provider's published price page, with the date and URL recorded. The dearest model must be >= 3x the cheapest per token.",
+  "decidedOn": null,
+  "providers": [
+    {
+      "provider": "TODO-provider-name",
+      "modelId": "TODO-strong-model-id",
+      "side": "strong",
+      "prices": { "input": null, "cachedRead": null, "cacheWritePremium": null, "cacheLifetimeMin": null },
+      "sourceUrl": null,
+      "sourceDate": null
+    },
+    {
+      "provider": "TODO-provider-name",
+      "modelId": "TODO-cheap-model-id",
+      "side": "cheap",
+      "prices": { "input": null, "cachedRead": null, "cacheWritePremium": null, "cacheLifetimeMin": null },
+      "sourceUrl": null,
+      "sourceDate": null
+    }
+  ]
+}
