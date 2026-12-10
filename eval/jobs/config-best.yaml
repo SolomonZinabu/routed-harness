@@ -1,0 +1,22 @@
+schema_version: 1
+n_samples: 1
+datasets:
+  - name: ibragim-badertdinov/swe-rebench-07-2026
+tasks:
+  - name: SMOKE-TASK-ID   # replaced at run time with one TUNING task id (never a held-out id; guard.py checks)
+environment:
+  type: docker
+agents:
+  # Run with: PYTHONPATH=eval harbor run -c eval/jobs/config-best.yaml
+  - import_path: routed_pi:RoutedPi
+    model_name: glm-5.3          # session starts strong; the router decides every call after
+    base_url: https://api.z.ai/api/paas/v4
+    model_api_key_name: ZAI_API_KEY
+    model_api_format: openai_chat_completions
+    env:
+      ROUTED_ENGINE: rules
+      ROUTED_STRONG_MODEL: z-ai/glm-5.3
+      ROUTED_CHEAP_MODEL: google/gemini-2.5-flash-lite
+      # TODO (tomorrow): RoutedPi writes a custom models.json carrying BOTH pool
+      # entries (strong via ZAI_API_KEY, cheap via GEMINI_API_KEY) so pi.setModel
+      # can switch inside one session; GEMINI_API_KEY passes through env.
