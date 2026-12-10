@@ -6,7 +6,7 @@
 # providers' own usage feed shows on a second board. A world holds no fault: scenarios plant them.
 id: software/copperline-solomon
 domain: software
-version: 1.1.0
+version: 1.2.0
 title: Copperline agent platform
 context:
   description: |
@@ -140,6 +140,67 @@ components:
         purpose: Pools the route plugin's connections to the warmth store, so the plugin's call-by-call lookups stay cheap.
         owner: platform team
         quirks: ["Transaction pooling: server connections are shared between clients between transactions."]
+  - id: platform-kb
+    use: builtin/knowledge_base@1
+    title: agent-platform docs
+    layout: {col: 3, row: 0}
+    props:
+      ports: []
+      team: platform
+      label: KB
+      stat: 4 documents
+      docs:
+        - id: kb-routing-policy
+          title: Routing policy (policy-2026-11)
+          kind: policy
+          owner: platform team
+          updated: "2026-11-28"
+          status: current
+          keywords: [policy, routing, floors, sensitive, step-up, step-down]
+          lines:
+            - "Allowed models: frontier-strong (default) and budget-mini. No other provider may serve agent work."
+            - "Floor: work labelled sensitive (changes under payments/ or auth/) never runs below the policy gate, whatever any engine suggests."
+            - "Step up one tier after a failed command, failing tests, or the same region edited three times without progress."
+            - "Step back down after two clean turns at the higher tier."
+            - "Every switch is priced before it happens: prefix size, cache warmth and the write premium go into the decision record."
+            - "One command turns routing off and pins a single model: /route off."
+        - id: kb-provider-prices
+          title: Provider price sheets and cache behaviour
+          kind: note
+          owner: finance-ops
+          updated: "2026-12-01"
+          status: current
+          keywords: [prices, cache, prompt-cache, providers, switch]
+          lines:
+            - "frontier-strong: input 3.00 USD/M tokens, cached read 0.15 (0.05 of base), cache write premium 1.25x, cache lifetime 5 min idle."
+            - "budget-mini: input 0.60 USD/M tokens (0.50 before 1 Dec), cached read 0.06, cache write premium 1.25x, cache lifetime 5 min idle."
+            - "Providers bill a resent conversation prefix at the cached-read fraction while the cache is warm."
+            - "A switch of model rebuilds the prompt cache at full input price plus the write premium; a switched call on a 60,000-token prefix costs about five times a staying call."
+            - "A compaction resets the cache the same way a switch does."
+        - id: kb-pi-switching
+          title: What a model switch does inside Pi
+          kind: faq
+          owner: agents team
+          updated: "2026-11-20"
+          status: current
+          keywords: [pi, switch, model, thinking, compaction]
+          lines:
+            - "A model change during a run takes effect at the next LLM call, not immediately (Pi Extension API: pi.setModel, model_select)."
+            - "After a switch, Pi drops the previous model's thinking blocks; providers also differ in how they format tools and reasoning."
+            - "Pi's own compaction shrinks the conversation when it must; treat a compaction as the cache reset it is."
+            - "Sub-agents start from a written spec, not the parent's conversation."
+        - id: kb-incident-runbook
+          title: "Incident runbook: agent cost or behaviour changes"
+          kind: runbook
+          owner: platform team
+          updated: "2026-11-15"
+          status: current
+          keywords: [runbook, incident, cost, spike, on-call]
+          lines:
+            - "Cost spike: read the usage board's uncached share first, then the decision log; flat volume with a rising uncached share points at switching, not at traffic."
+            - "Before blaming prices, check the date on the provider price page against when the spike began; a price change that predates the spike by days did not cause it."
+            - "Behaviour change after a release: read the release note and the rollout time before touching anything."
+            - "Destructive moves (purging queues, recreating logs, releasing the policy gate) need a named cause first."
   - id: model-frontier
     use: builtin/external_api@1
     title: frontier provider
