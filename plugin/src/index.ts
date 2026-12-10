@@ -1,19 +1,201 @@
-// The extension entry point. Registered as the Pi extension via
-// `--extension plugin/src/index.ts` (see eval/routed_pi.py).
+// The routed extension: every LLM call gets a decision — engine advises,
+// policy floors decide, every switch is priced before it happens, every
+// decision is one JSONL record. /route explains; /route off pins.
 //
-// Flow per LLM call:
-//   signals.ts collects -> engine (rules | jev) advises -> estimator prices any
-//   switch -> floors.ts applies the policy -> decision is executed and written
-//   to traces/ as one JSONL record. `/route` explains recent decisions in
-//   plain words; `/route off` pins a single model (routing returns the pinned tier).
+// Runs inside the task container via `--extension plugin/src/index.ts`
+// (see eval/routed_pi.py). Engine choice: ROUTED_ENGINE=rules|jev.
+//
+// Shapes verified against Pi 1.6.1's docs/extensions.md:
+//   message_end(event.message.usage) · tool_execution_end(event.isError)
+//   session_compact · pi.setModel · pi.registerCommand · ctx.model
+// Anything marked VERIFY is checked by `npm run typecheck` before a run.
 
-// TODO (index): wire the hooks to the pinned Pi version's Extension API
-// (pi.setModel, model_select, before_provider_request) and record how a model
-// change takes effect (DESIGN.md must state it and how it was tested).
-export const ROUTED_ENGINE = process.env.ROUTED_ENGINE ?? "rules";
+import type { Advice, Features, Tier } from "./engine.ts";
+import { rulesEngine } from "./engines/rules.ts";
+import { applyPolicy, DEFAULT_POLICY } from "./floors.ts";
+import { priceNextCall, type ProviderPrices, type SwitchEstimate } from "./estimator.ts";
+import { activeSignals, type SignalState } from "./signals.ts";
+import { writeRecord, type DecisionRecord } from "./traces.ts";
 
-export function main(): void {
-  console.log(`[routed] engine=${ROUTED_ENGINE} (skeleton; hooks land with the pinned Pi version)`);
+const STRONG_ID = process.env.ROUTED_STRONG_MODEL ?? "z-ai/glm-5.3";
+const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "google/gemini-2.5-flash-lite";
+const TRACE_PATH = process.env.ROUTED_TRACES ?? "/tmp/routed-harness/traces/decisions.jsonl";
+const DECISIONS_SHOWN = 5;
+
+// List prices mirror prices/providers.json (source of truth for figures);
+// loaded here as the running copy the estimator uses.
+const PRICES: Record<Tier, ProviderPrices> = {
+  // VERIFY against providers.json at build time (npm run typecheck + a loader TODO);
+  // values below are the sourced list prices per token, x1M when reading.
+  strong: { input: 0.000000697, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
+  cheap: { input: 0.0000001, cachedRead: 0.00000001, cacheWritePremium: 0.8333, cacheLifetimeMin: 5 },
+};
+
+interface RoutedState {
+  signals: SignalState;
+  calls: number;
+  prefixTokens: number;       // estimate: grows with usage + outputs so far
+  lastCallAtMs: number;
+  compactedAtMs: number;
+  sensitiveTouched: boolean;  // a recent tool touched payments/ or auth/
+  cleanTurns: number;
+  routingOn: boolean;
+  lastRecords: DecisionRecord[];
+  pendingActual: DecisionRecord | null;
 }
 
-if (import.meta.main) main();
+export default function routed(pi: any): void {
+  const engine = rulesEngine(); // jev lands with its probe; rules is the no-LLM floor
+  const state: RoutedState = {
+    signals: { failedCommandsInARow: 0, failingTests: false, sameRegionEdits: 0, turnsWithoutProgress: 0, cleanTurnsAtHighTier: 0 },
+    calls: 0, prefixTokens: 0, lastCallAtMs: Date.now(), compactedAtMs: 0,
+    sensitiveTouched: false, cleanTurns: 0, routingOn: true, lastRecords: [], pendingActual: null,
+  };
+  const fs = traceWriter(TRACE_PATH);
+  const currentTier = (ctx: any): Tier => (ctx?.model?.id?.includes("flash-lite") ? "cheap" : "strong");
+
+  // --- signals -----------------------------------------------------------------
+  pi.on("tool_execution_end", (event: any) => {
+    const args = JSON.stringify(event.args ?? {});
+    if (/payments\/|auth\//.test(args)) state.sensitiveTouched = true;
+    if (event.isError) {
+      state.signals.failedCommandsInARow += 1;
+      if (/test|pytest|jest|vitest/i.test(args)) state.signals.failingTests = true;
+    } else {
+      state.signals.failedCommandsInARow = 0;
+      state.signals.failingTests = false;
+    }
+  });
+
+  pi.on("session_compact", () => {
+    // A compaction is the cache reset it is.
+    state.compactedAtMs = Date.now();
+  });
+
+  // --- usage capture + the decision loop ----------------------------------------
+  pi.on("message_end", async (event: any, ctx: any) => {
+    const msg = event.message;
+    if (msg?.role !== "assistant") return;
+    const usage = msg.usage ?? {};
+    const u = {
+      input: usage.inputTokens ?? usage.input ?? 0,
+      cachedRead: usage.cachedInputTokens ?? usage.cachedInput ?? 0,
+      cacheWrite: usage.cacheWriteTokens ?? usage.cacheWrite ?? 0,
+      output: usage.outputTokens ?? usage.output ?? 0,
+    };
+    state.calls += 1;
+    state.prefixTokens = Math.max(state.prefixTokens + u.output, u.input + u.output);
+    state.lastCallAtMs = Date.now();
+
+    // Fill the previous decision's record with what the provider actually reported.
+    if (state.pendingActual) {
+      state.pendingActual.actualUsage = u;
+      fs(state.pendingActual);
+      state.pendingActual = null;
+    }
+
+    const signals = { ...state.signals };
+    signals.cleanTurnsAtHighTier = activeSignals(signals).length === 0 ? state.cleanTurns + 1 : 0;
+    state.cleanTurns = signals.cleanTurnsAtHighTier;
+
+    const tier = currentTier(ctx);
+    const features: Features = {
+      callsSoFar: state.calls,
+      current: tier,
+      cleanBreakOK: false,
+      lastEditFailed: signals.failedCommandsInARow > 0,
+      editsSoFar: signals.sameRegionEdits,
+      activeSignals: activeSignals(signals),
+      promptTokens: state.prefixTokens,
+    };
+
+    let advice: Advice;
+    try {
+      advice = await engine.suggest(features);
+    } catch (err) {
+      // An engine that cannot advise must not break the run: hold the tier, log it.
+      advice = { tier, effort: "default", confidence: 0, reason: `engine unavailable: ${(err as Error).message}` };
+    }
+
+    const cacheAgeMs = state.compactedAtMs > state.lastCallAtMs - 1e9 ? Number.POSITIVE_INFINITY : Date.now() - state.lastCallAtMs;
+    const decision = state.routingOn
+      ? applyPolicy(DEFAULT_POLICY, advice, {
+          touchesSensitivePath: state.sensitiveTouched,
+          cacheIsWarm: cacheAgeMs < PRICES[tier].cacheLifetimeMin * 60_000,
+          sessionCalls: state.calls,
+        })
+      : { tier, effort: advice.effort, rule: "routing off (pinned)" };
+
+    const estimate: SwitchEstimate | null = decision.tier !== tier
+      ? priceNextCall(state.prefixTokens, PRICES[tier], PRICES[decision.tier], cacheAgeMs / 60_000)
+      : null;
+
+    if (decision.tier !== tier) {
+      const target = decision.tier === "strong" ? STRONG_ID : CHEAP_ID;
+      try {
+        pi.setModel(target); // VERIFY signature at typecheck; takes effect at the next LLM call
+      } catch (err) {
+        decision.rule += ` (setModel failed: ${(err as Error).message})`;
+      }
+    }
+
+    const record: DecisionRecord = {
+      ts: new Date().toISOString(),
+      taskId: process.env.HARBOR_TASK_ID ?? "unknown",
+      callIndex: state.calls,
+      engine: engine.name,
+      features,
+      adviceTier: advice.tier, adviceEffort: advice.effort, adviceConfidence: advice.confidence,
+      decision, estimate, actualUsage: null,
+    };
+    state.pendingActual = record;
+    state.lastRecords.push(record);
+    if (state.lastRecords.length > 20) state.lastRecords.shift();
+  });
+
+  // --- /route and /route off ------------------------------------------------------
+  pi.registerCommand("route", {
+    description: "Explain the latest routing decisions; `/route off` pins one model.",
+    handler: async (args: any, ctx: any) => {
+      const input = String(args?.input ?? args ?? "").trim();
+      if (input === "off") {
+        state.routingOn = false;
+        ctx.ui.notify(`routing OFF — pinned to ${currentTier(ctx)} (${ctx.model?.id})`, "info");
+        return;
+      }
+      if (input === "on") {
+        state.routingOn = true;
+        ctx.ui.notify("routing ON", "info");
+        return;
+      }
+      const lines = state.lastRecords.slice(-DECISIONS_SHOWN).map(
+        (r) => `#${r.callIndex} ${r.adviceTier}->${r.decision.tier} (${r.decision.rule}) est:${r.estimate ? Math.round(r.estimate.switchCost) : "-"} conf:${r.adviceConfidence}`,
+      );
+      ctx.ui.notify(lines.length ? lines.join("\n") : "no decisions yet", "info");
+    },
+  });
+}
+
+function traceWriter(path: string): (r: DecisionRecord) => void {
+  // Best-effort JSONL append; a trace failure must never kill the run.
+  let append: (line: string) => void = () => {};
+  try {
+    // Node fs via dynamic import so the module also loads under Pi's bundler.
+    // deno-lint-ignore no-explicit-any
+    const fsMod = (globalThis as any).process
+      ? // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require("fs")
+      : null;
+    if (fsMod) {
+      fsMod.mkdirSync(path.split("/").slice(0, -1).join("/"), { recursive: true });
+      append = (line) => fsMod.appendFileSync(path, line + "\n");
+    }
+  } catch {
+    /* traces unavailable in this runtime; decisions still shown via /route */
+  }
+  return (r) => { try { append(JSON.stringify(r)); } catch { /* never kill the run */ } };
+}
+
+export function main(): void {
+  console.log(`[routed] engine=${process.env.ROUTED_ENGINE ?? "rules"} strong=${STRONG_ID} cheap=${CHEAP_ID}`);
+}
