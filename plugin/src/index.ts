@@ -271,17 +271,24 @@ export default function routed(pi: any): void {
       // is awaited, and returns false when auth is missing — it does not throw.
       // verify-best1 caught the silent no-op of passing the qualified id string.
       const target = decision.tier === "strong" ? STRONG_ID : CHEAP_ID;
-      try {
-        const [provider, ...rest] = target.split("/");
-        const modelObj = ctx?.modelRegistry?.find?.(provider, rest.join("/"));
-        if (!modelObj) {
-          decision.rule += ` (target ${target} not in model registry)`;
-        } else {
-          const ok = await pi.setModel(modelObj);
-          if (!ok) decision.rule += ` (setModel returned false: no auth for ${target})`;
+      // POLICY.md "allowed models": only the two pool ids may ever serve a call —
+      // a configured target that is not the policy's model for that tier is refused.
+      const allowed = DEFAULT_POLICY.allowedModels[decision.tier];
+      if (!target.endsWith(allowed)) {
+        decision.rule += ` (refused: ${target} is not the policy's allowed ${decision.tier} model ${allowed})`;
+      } else {
+        try {
+          const [provider, ...rest] = target.split("/");
+          const modelObj = ctx?.modelRegistry?.find?.(provider, rest.join("/"));
+          if (!modelObj) {
+            decision.rule += ` (target ${target} not in model registry)`;
+          } else {
+            const ok = await pi.setModel(modelObj);
+            if (!ok) decision.rule += ` (setModel returned false: no auth for ${target})`;
+          }
+        } catch (err) {
+          decision.rule += ` (setModel failed: ${(err as Error).message})`;
         }
-      } catch (err) {
-        decision.rule += ` (setModel failed: ${(err as Error).message})`;
       }
     }
 
