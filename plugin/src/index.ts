@@ -158,9 +158,19 @@ export default function routed(pi: any): void {
       : null;
 
     if (decision.tier !== tier) {
+      // pi.setModel takes a model OBJECT from ctx.modelRegistry (docs/extensions.md),
+      // is awaited, and returns false when auth is missing — it does not throw.
+      // verify-best1 caught the silent no-op of passing the qualified id string.
       const target = decision.tier === "strong" ? STRONG_ID : CHEAP_ID;
       try {
-        pi.setModel(target); // VERIFY signature at typecheck; takes effect at the next LLM call
+        const [provider, ...rest] = target.split("/");
+        const modelObj = ctx?.modelRegistry?.find?.(provider, rest.join("/"));
+        if (!modelObj) {
+          decision.rule += ` (target ${target} not in model registry)`;
+        } else {
+          const ok = await pi.setModel(modelObj);
+          if (!ok) decision.rule += ` (setModel returned false: no auth for ${target})`;
+        }
       } catch (err) {
         decision.rule += ` (setModel failed: ${(err as Error).message})`;
       }
