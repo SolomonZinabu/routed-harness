@@ -1,0 +1,153 @@
+{
+    "schema_version": 1,
+    "id": "602b2ee4-c332-43b3-af90-16a93d6f4c90",
+    "task_name": "ibragim-badertdinov/HKUDS__nanobot-4274",
+    "trial_name": "HKUDS__nanobot-4274__NvMqcGV",
+    "trial_uri": "file:///D:/solomon/trp2/week1/technical-challenge/jobs/verify-best2/HKUDS__nanobot-4274__NvMqcGV",
+    "task_id": {
+        "path": "datasets\\swe-rebench-07-2026\\HKUDS__nanobot-4274"
+    },
+    "source": null,
+    "task_checksum": "f4ec21834a918fb71284d123a7424868afe47268055f73b1e0672bd377a59131",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "datasets\\swe-rebench-07-2026\\HKUDS__nanobot-4274",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "HKUDS__nanobot-4274__NvMqcGV",
+        "trials_dir": "jobs\\verify-best2",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "routed_pi:RoutedPi",
+            "model_name": "glm-5.3",
+            "base_url": "https://api.z.ai/api/paas/v4",
+            "model_api_key_name": "ZAI_API_KEY",
+            "model_api_format": "openai_chat_completions",
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.6.1"
+            },
+            "env": {
+                "ROUTED_MOUNT": "1",
+                "ROUTED_ENGINE": "rules",
+                "ROUTED_STRONG_MODEL": "harbor-endpoint/glm-5.3",
+                "ROUTED_CHEAP_MODEL": "routed-cheap/qwen/qwen3-30b-a3b",
+                "ROUTED_STEPUP_FAILED": "1",
+                "ROUTED_STEPUP_EDITS": "3",
+                "ROUTED_STEPDOWN_CLEAN": "1",
+                "ROUTED_CACHE_TTL_MIN": "0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "41b15c07-3313-410f-87b4-7a5a9fd36367",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.6.1",
+        "model_info": {
+            "name": "glm-5.3",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 137929,
+        "n_cache_tokens": 15360,
+        "n_output_tokens": 6421,
+        "cost_usd": 0.0166569,
+        "model_usage": {
+            "routed-cheap/qwen/qwen3-30b-a3b": {
+                "n_input_tokens": 96326,
+                "n_cache_tokens": 15360,
+                "n_output_tokens": 5422,
+                "cost_usd": null
+            },
+            "harbor-endpoint/glm-5.3": {
+                "n_input_tokens": 41603,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 999,
+                "cost_usd": 0.0054918599999999995
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T13:12:46.527689Z",
+    "finished_at": "2026-12-11T13:16:22.908470Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T13:12:46.636984Z",
+        "finished_at": "2026-12-11T13:12:55.487327Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T13:12:55.487327Z",
+        "finished_at": "2026-12-11T13:14:18.952589Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T13:14:18.955583Z",
+        "finished_at": "2026-12-11T13:15:44.467868Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T13:15:47.051524Z",
+        "finished_at": "2026-12-11T13:16:10.044750Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

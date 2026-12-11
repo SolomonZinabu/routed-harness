@@ -53,14 +53,17 @@ decision prices a cold start (the one moment switching is cheap).
 
 ## Does a model change take effect at the next LLM call?
 
-**Claim: yes — via `pi.setModel()` from the extension, the new model serves the next provider
-request.** Status of the evidence: the Best smoke (smoke-best1, tuning task HKUDS__nanobot-4048)
-proves the whole decide-record loop — 39 decision records, every one later filled with the
-provider-reported actual usage, zero exceptions, task solved at reward 1.0 — but it contains
-**zero switches**: the untuned rules engine refuses to advise and the policy holds the strong
-tier by design. The setModel-at-next-call evidence therefore lands with the first tuned
-switching run; until then this claim is marked UNVERIFIED-BY-RUN in KNOWN_GAPS.md. If the
-traces show otherwise, this section changes.
+**Claim: yes - via `pi.setModel()` from the extension, the new model serves the next provider
+request. VERIFIED BY RUN** (verify-best2, tuning task HKUDS__nanobot-4274, cache treated as
+cold so the warm-cache floor permits switches): 12 decision records whose tier sequence is
+`strong->cheap->cheap->...->strong->...->cheap`, **six `model_change` session events**
+(`routed-cheap qwen/qwen3-30b-a3b` <-> `harbor-endpoint glm-5.3`), each switch decided by the
+engine+policy and priced by the estimator before setModel was called. The first attempt
+(verify-best1) had passed a qualified-id STRING to `pi.setModel` - a silent no-op (74
+decisions, zero model changes) because the API takes a model object from
+`ctx.modelRegistry.find()`, is awaited, and returns false rather than throwing; the decision
+records caught it, and the fix is commit `6bcd87c`. The reported Best runs keep the honest
+warm-cache policy, where switches fire only at cold-cache moments (compaction or a stall).
 
 ## Known simplifications
 
