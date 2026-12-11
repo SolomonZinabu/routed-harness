@@ -49,7 +49,16 @@ def load_prices() -> dict[str, dict]:
 def trial_figures(trial_dir: Path, prices: dict[str, dict]) -> dict:
     """One trial's checkable figures, straight from its artifacts."""
     result = json.loads((trial_dir / "result.json").read_text(encoding="utf-8"))
-    traj = json.loads((trial_dir / "agent" / "trajectory.json").read_text(encoding="utf-8"))
+    traj_path = trial_dir / "agent" / "trajectory.json"
+    if not traj_path.exists():
+        # infra-dead before the agent ran (no trajectory): zero usage, no reward
+        return {
+            "trial": trial_dir.name,
+            "model": result["config"]["agent"]["model_name"],
+            "reward": None, "errored": True,
+            "prompt": 0, "cached": 0, "fresh": 0, "completion": 0, "cost": 0.0,
+        }
+    traj = json.loads(traj_path.read_text(encoding="utf-8"))
     fm = traj["final_metrics"]
     model = result["config"]["agent"]["model_name"]
     p = prices[model]
