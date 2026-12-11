@@ -92,6 +92,7 @@ def job_figures(job_dir: Path, prices: dict[str, dict]) -> dict:
     return {
         "job": job_dir.name,
         "trials": figs,
+        "n_scored": len(rewards),
         "mean_reward": sum(rewards) / len(rewards) if rewards else None,
         "total_cost": sum(f["cost"] for f in figs),
     }
@@ -122,8 +123,8 @@ def compute(job_dirs: list[Path]) -> dict[str, dict]:
         agg = totals.setdefault(key, {"cost": 0.0, "reward_sum": 0.0, "reward_n": 0, "jobs": []})
         agg["cost"] += jf["total_cost"]
         if jf["mean_reward"] is not None:
-            agg["reward_sum"] += jf["mean_reward"] * len(jf["trials"])
-            agg["reward_n"] += len(jf["trials"])
+            agg["reward_sum"] += jf["mean_reward"] * jf["n_scored"]
+            agg["reward_n"] += jf["n_scored"]
         agg["jobs"].append(jf["job"])
         for f in jf["trials"]:
             line = (f"  {f['trial']}: reward={f['reward']} model={f['model']} "
