@@ -43,3 +43,28 @@ single-sample rewards on five tasks say little about variance.
 `traces/` (decision records), `RESULTS.md` (the figures, tagged for
 `eval/oracle_check.py --claims`), `PREDICTIONS.md` (committed before any held-out run —
 the git history shows it).
+
+## Post-submission experiments (11 Dec night, after the reported runs were frozen)
+
+Two additions, clearly outside the reported results:
+
+**Price-aware warm-cache floor.** The reported policy defers every warm step-down (the
+brief's absolute rule). Our own estimate records show that with this pool's prices the
+rule overpays — glm-5.3's cached read is discounted ~1%, so staying costs ~5.8x more per
+call than switching to qwen. The experimental floor (`ROUTED_PRICE_AWARE=1`, unit-tested)
+defers only when staying is priced cheaper. On the same tuning task, same thresholds,
+same static price sheet — the only changed variable — the router switched warm when the
+price said so and escalated back when signals fired:
+tuning-best1 (brief-faithful) 34 decisions, 0 switches, **$0.9305**; tuning-best2
+(price-aware) 9 decisions, tier sequence strong-strong-cheap-cheap-cheap-strong-strong-
+strong-cheap, **$0.1057**. Same reward (0.0) either way. Honest caveats: one task, one
+sample, and the trajectories diverged (9 vs 34 calls), so the 8.8x is illustrative of the
+mechanism, not a measured saving.
+
+**Live-price loader.** `eval/fetch_prices.py` refreshes `prices/providers-live.json`
+from OpenRouter's public API; the plugin prefers it via `ROUTED_PRICES_FILE` and fails
+open to the built-in mirror. Its first fetch caught the market moving inside 12 hours of
+our price sourcing: glm-5.3 input on OpenRouter fell from $0.697/M to $0.0697/M — below
+the cheap side's $0.12 — inverting the pool's economics within a day. Reported figures
+are untouched (they use the frozen, dated static sheet and z.ai-direct transport); the
+event is the argument: a deployable router needs a price feed, and now it has one.
