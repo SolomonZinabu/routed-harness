@@ -2,20 +2,48 @@
     "schema_version": 1,
     "id": "ecce9249-f7be-4968-b1ae-241ee65a2fc6",
     "started_at": "2026-12-11T15:30:23.872943",
-    "updated_at": "2026-12-11T12:30:25.980464Z",
-    "finished_at": null,
+    "updated_at": "2026-12-11T16:14:21.679998",
+    "finished_at": "2026-12-11T16:14:21.679998",
     "n_total_trials": 5,
     "stats": {
-        "n_completed_trials": 0,
-        "n_errored_trials": 0,
-        "n_running_trials": 4,
-        "n_pending_trials": 1,
+        "n_completed_trials": 5,
+        "n_errored_trials": 2,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
         "n_cancelled_trials": 0,
         "n_retries": 0,
-        "evals": {},
-        "n_input_tokens": null,
-        "n_cache_tokens": null,
-        "n_output_tokens": null,
+        "evals": {
+            "pi__glm-5.3__adhoc": {
+                "n_trials": 3,
+                "n_errors": 2,
+                "metrics": [
+                    {
+                        "mean": 0.6666666666666666
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "pyinfra-dev__pyinfra-1679_interf__t98eWG9"
+                        ],
+                        "1.0": [
+                            "copier-org__copier-2646__NVpfTQg",
+                            "olofk__fusesoc-776_interface__VbXewGA"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "RuntimeError": [
+                        "nesquena__hermes-webui-330_inter__x5WvJTS",
+                        "sigma67__ytmusicapi-909_interfac__aR9a6jC"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 7762518,
+        "n_cache_tokens": 7509504,
+        "n_output_tokens": 97040,
         "cost_usd": null
     }
 }

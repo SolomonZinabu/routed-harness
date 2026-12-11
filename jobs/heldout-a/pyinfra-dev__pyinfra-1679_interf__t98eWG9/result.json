@@ -1,0 +1,139 @@
+{
+    "schema_version": 1,
+    "id": "4a4de1c5-2aa7-4d00-b382-1d007682b2fd",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__t98eWG9",
+    "trial_uri": "file:///D:/solomon/trp2/week1/technical-challenge/jobs/heldout-a/pyinfra-dev__pyinfra-1679_interf__t98eWG9",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": null
+    },
+    "source": null,
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__t98eWG9",
+        "trials_dir": "jobs\\heldout-a",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "routed_pi:RoutedPi",
+            "model_name": "glm-5.3",
+            "base_url": "https://api.z.ai/api/paas/v4",
+            "model_api_key_name": "ZAI_API_KEY",
+            "model_api_format": "openai_chat_completions",
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.6.1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "ecce9249-f7be-4968-b1ae-241ee65a2fc6",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.6.1",
+        "model_info": {
+            "name": "glm-5.3",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 393829,
+        "n_cache_tokens": 364032,
+        "n_output_tokens": 23845,
+        "cost_usd": null,
+        "model_usage": {
+            "harbor-endpoint/glm-5.3": {
+                "n_input_tokens": 393829,
+                "n_cache_tokens": 364032,
+                "n_output_tokens": 23845,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T12:30:24.567930Z",
+    "finished_at": "2026-12-11T12:50:06.741434Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T12:30:24.740983Z",
+        "finished_at": "2026-12-11T12:42:26.960173Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T12:42:26.960714Z",
+        "finished_at": "2026-12-11T12:43:50.647056Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T12:43:50.647588Z",
+        "finished_at": "2026-12-11T12:49:36.123094Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T12:49:41.278980Z",
+        "finished_at": "2026-12-11T12:49:49.770644Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
