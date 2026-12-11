@@ -32,13 +32,33 @@ const CACHE_TTL_MIN = Number(process.env.ROUTED_CACHE_TTL_MIN ?? "5");
 const PRICE_AWARE = process.env.ROUTED_PRICE_AWARE === "1";
 
 // List prices mirror prices/providers.json (source of truth for figures);
-// loaded here as the running copy the estimator uses.
-const PRICES: Record<Tier, ProviderPrices> = {
+// loaded here as the running copy the estimator uses. ROUTED_PRICES_FILE overrides
+// with a fresher sheet (see eval/fetch_prices.py) — fail-open to the mirror below.
+const PRICES: Record<Tier, ProviderPrices> = (() => {
   // VERIFY against providers.json at build time (npm run typecheck + a loader TODO);
   // values below are the sourced list prices per token, x1M when reading.
-  strong: { input: 0.000000697, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
-  cheap: { input: 0.00000012, cachedRead: 0.00000012, cacheWritePremium: 1.0, cacheLifetimeMin: 5 }, // qwen publishes no cached-read discount via OpenRouter: cached priced as fresh input
-};
+  const mirror: Record<Tier, ProviderPrices> = {
+    strong: { input: 0.000000697, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
+    cheap: { input: 0.00000012, cachedRead: 0.00000012, cacheWritePremium: 1.0, cacheLifetimeMin: 5 }, // qwen publishes no cached-read discount via OpenRouter: cached priced as fresh input
+  };
+  const path = process.env.ROUTED_PRICES_FILE;
+  if (!path) return mirror;
+  try {
+    // deno-lint-ignore no-explicit-any
+    const fsMod = (globalThis as any).process ? require("fs") : null;
+    if (!fsMod) return mirror;
+    const sheet = JSON.parse(fsMod.readFileSync(path, "utf-8"));
+    const pick = (id: string): ProviderPrices | null => {
+      const e = (sheet.providers || []).find((p: any) => p.modelId === id);
+      return e ? { ...mirror[e.side as Tier], ...e.pricesPerToken } : null;
+    };
+    const strong = pick("glm-5.3") ?? mirror.strong;
+    const cheap = pick("qwen/qwen3-30b-a3b") ?? mirror.cheap;
+    return { strong, cheap };
+  } catch {
+    return mirror; // a stale/unreadable sheet must never kill the router
+  }
+})();
 
 interface RoutedState {
   signals: SignalState;
