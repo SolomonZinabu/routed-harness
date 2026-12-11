@@ -1,0 +1,2 @@
+Inference credentials: 1 mappings across 5 trials
+pi / native default (5 trials): ZAI_API_KEY → OPENAI_API_KEY; base URL=https://api.z.ai/api/paas/v4 (configured/default); API format=openai_chat_completions (cli_flag_override)

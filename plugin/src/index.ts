@@ -24,6 +24,9 @@ const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "routed-cheap/qwen/qwen3-30b-
 const TRACE_PATH =
   process.env.ROUTED_TRACES ?? "/logs/agent/routed-decisions.jsonl";
 const DECISIONS_SHOWN = 5;
+// Cache TTL in minutes used by the warm-cache floor; providers publish none
+// (providers.json cacheLifetimeNote), so it is measured/overridden per run.
+const CACHE_TTL_MIN = Number(process.env.ROUTED_CACHE_TTL_MIN ?? "5");
 
 // List prices mirror prices/providers.json (source of truth for figures);
 // loaded here as the running copy the estimator uses.
@@ -137,12 +140,16 @@ export default function routed(pi: any): void {
       advice = { tier, effort: "default", confidence: 0, reason: `engine unavailable: ${(err as Error).message}` };
     }
 
-    const cacheAgeMs = state.compactedAtMs > state.lastCallAtMs - 1e9 ? Number.POSITIVE_INFINITY : Date.now() - state.lastCallAtMs;
+    // Cold only after a compaction that postdates the last call, or a gap
+    // longer than the cache TTL; anything else is warm (defer step-downs).
+    const cacheAgeMs = state.compactedAtMs > state.lastCallAtMs
+      ? Number.POSITIVE_INFINITY
+      : Date.now() - state.lastCallAtMs;
     const decision = state.routingOn
       ? applyPolicy(DEFAULT_POLICY, advice, {
           currentTier: tier,
           touchesSensitivePath: state.sensitiveTouched,
-          cacheIsWarm: cacheAgeMs < PRICES[tier].cacheLifetimeMin * 60_000,
+          cacheIsWarm: cacheAgeMs < CACHE_TTL_MIN * 60_000,
         })
       : { tier, effort: advice.effort, rule: "routing off (pinned)" };
 
