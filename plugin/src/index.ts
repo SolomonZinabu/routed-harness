@@ -27,6 +27,9 @@ const DECISIONS_SHOWN = 5;
 // Cache TTL in minutes used by the warm-cache floor; providers publish none
 // (providers.json cacheLifetimeNote), so it is measured/overridden per run.
 const CACHE_TTL_MIN = Number(process.env.ROUTED_CACHE_TTL_MIN ?? "5");
+// Experimental (post-submission): defer warm step-downs only when staying is
+// priced cheaper — the brief's absolute rule overpays on undiscounted caches.
+const PRICE_AWARE = process.env.ROUTED_PRICE_AWARE === "1";
 
 // List prices mirror prices/providers.json (source of truth for figures);
 // loaded here as the running copy the estimator uses.
@@ -145,11 +148,25 @@ export default function routed(pi: any): void {
     const cacheAgeMs = state.compactedAtMs > state.lastCallAtMs
       ? Number.POSITIVE_INFINITY
       : Date.now() - state.lastCallAtMs;
+    const cacheIsWarm = cacheAgeMs < CACHE_TTL_MIN * 60_000;
+
+    // Price-aware variant: price the would-be switch BEFORE the policy so the
+    // warm-cache deferral can compare stay vs switch instead of always deferring.
+    let priced: { stayCost: number; switchCost: number } | undefined;
+    if (
+      PRICE_AWARE && cacheIsWarm &&
+      advice.tier === "cheap" && tier === "strong"
+    ) {
+      const est = priceNextCall(state.prefixTokens, PRICES[tier], PRICES[advice.tier], cacheAgeMs / 60_000);
+      priced = { stayCost: est.stayCost, switchCost: est.switchCost };
+    }
+
     const decision = state.routingOn
-      ? applyPolicy(DEFAULT_POLICY, advice, {
+      ? applyPolicy({ ...DEFAULT_POLICY, priceAwareStepDown: PRICE_AWARE }, advice, {
           currentTier: tier,
           touchesSensitivePath: state.sensitiveTouched,
-          cacheIsWarm: cacheAgeMs < CACHE_TTL_MIN * 60_000,
+          cacheIsWarm,
+          priced,
         })
       : { tier, effort: advice.effort, rule: "routing off (pinned)" };
 

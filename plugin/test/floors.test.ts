@@ -36,3 +36,29 @@ test("effort passes through untouched", () => {
     assert.equal(applyPolicy(DEFAULT_POLICY, { tier: "cheap", effort }, midCtx).effort, effort);
   }
 });
+
+// The price-aware variant (experimental, post-submission): our records showed the
+// brief's absolute stay-while-warm rule overpays ~5.8x/call when the strong side
+// barely discounts cached reads. With pricing in the context, the floor compares.
+const warmStrong = { currentTier: "strong" as const, touchesSensitivePath: false, cacheIsWarm: true };
+
+test("price-aware: a warm step-down passes when switching is priced cheaper", () => {
+  const p = { ...DEFAULT_POLICY, priceAwareStepDown: true };
+  const d = applyPolicy(p, { tier: "cheap", effort: "default" }, { ...warmStrong, priced: { stayCost: 0.0022, switchCost: 0.0004 } });
+  assert.equal(d.tier, "cheap");
+  assert.match(d.rule, /price-aware/);
+});
+
+test("price-aware: deferral still holds when staying is genuinely cheaper", () => {
+  const p = { ...DEFAULT_POLICY, priceAwareStepDown: true };
+  const d = applyPolicy(p, { tier: "cheap", effort: "default" }, { ...warmStrong, priced: { stayCost: 0.0004, switchCost: 0.0022 } });
+  assert.equal(d.tier, "strong");
+  assert.match(d.rule, /no-switch/);
+});
+
+test("price-aware without pricing data falls back to the brief-faithful deferral", () => {
+  const p = { ...DEFAULT_POLICY, priceAwareStepDown: true };
+  const d = applyPolicy(p, { tier: "cheap", effort: "default" }, warmStrong);
+  assert.equal(d.tier, "strong");
+  assert.match(d.rule, /no-switch/);
+});

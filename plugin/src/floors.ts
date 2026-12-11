@@ -14,6 +14,11 @@ export interface Policy {
   stepUp: string;                                       // plain-language rule (mirrors rules.ts config)
   stepDown: string;
   noSwitch: string;                                     // when switching is forbidden (warm cache)
+  // Experimental (post-submission): when true, a warm-cache step-down deferral only
+  // holds when STAYING is priced cheaper than switching (ctx.priced). Our records
+  // show the brief's absolute rule overpays ~5.8x/call on pools whose strong side
+  // barely discounts cached reads (glm-5.3: 0.689 vs 0.697 input).
+  priceAwareStepDown?: boolean;
 }
 
 export const DEFAULT_POLICY: Policy = {
@@ -39,6 +44,8 @@ export interface PolicyContext {
   currentTier: Tier;
   touchesSensitivePath: boolean;
   cacheIsWarm: boolean;
+  // Priced comparison for the would-be switch (from the estimator), when available.
+  priced?: { stayCost: number; switchCost: number };
 }
 
 /** Apply floors and the no-switch rule to an engine's advice. Pure: same inputs, same decision. */
@@ -51,10 +58,17 @@ export function applyPolicy(
   if (ctx.touchesSensitivePath && advice.tier !== p.sensitiveFloors.minimumTier) {
     return { tier: p.sensitiveFloors.minimumTier, effort: advice.effort, rule: "floor: sensitive path requires the strong tier" };
   }
-  // A step DOWN never pays immediately while the cache is warm (see estimator): refuse it.
   const wantsSwitch = advice.tier !== ctx.currentTier;
   const steppingDown = wantsSwitch && ctx.currentTier === "strong" && advice.tier === "cheap";
   if (wantsSwitch && ctx.cacheIsWarm && steppingDown) {
+    // Brief-faithful default: a warm cache always defers the step-down.
+    // Price-aware variant (experimental): defer only when staying is actually cheaper.
+    if (p.priceAwareStepDown && ctx.priced && ctx.priced.switchCost < ctx.priced.stayCost) {
+      return {
+        tier: advice.tier, effort: advice.effort,
+        rule: `price-aware: switch wins warm (stay ${ctx.priced.stayCost.toFixed(6)} > switch ${ctx.priced.switchCost.toFixed(6)})`,
+      };
+    }
     return { tier: ctx.currentTier, effort: advice.effort, rule: "no-switch: cache is warm, step-down deferred" };
   }
   return { tier: advice.tier, effort: advice.effort, rule: "engine advice accepted" };
