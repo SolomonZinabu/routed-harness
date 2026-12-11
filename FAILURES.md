@@ -42,6 +42,15 @@ publish none (providers.json `cacheLifetimeNote`); it is now env-overridable
 `unable to upgrade to tcp, received 502` (Docker exec stream hiccup). Infra transient;
 the decision records survived via the /logs bind mount.
 
+**heldout-b (11 Dec)** — two of five parallel trials recorded ZERO tokens: OpenRouter's
+in-flight budget 429'd them (`Retry-After: 120`, "adding credits raises your in-flight
+budget"). Not the agent, not the task — transport concurrency. Fix: `n_concurrent_trials: 1`
+and a serial rerun (heldout-b-fix) for the two victims; the original attempts are kept as
+evidence. Also caught here: pi's crash dump prints environment variables into trial logs,
+so an ERRORED run can leak credentials — GitHub push protection caught an OpenRouter key in
+the nesquena A-trial logs BEFORE it reached the remote; all job artifacts are now scrubbed
+(replaced with `sk-or-REDACTED`) before any push, and the key is to be rotated.
+
 ## What the failures bought us
 
 The B-side war produced the pool's real history (prices/providers.json `poolHistory`),

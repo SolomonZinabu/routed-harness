@@ -1,2 +1,107 @@
 Inference credentials: 1 mappings across 5 trials
 pi / harbor-skip-parsing (5 trials): OPENROUTER_API_KEY → OPENAI_API_KEY; base URL=https://openrouter.ai/api/v1 (configured/default); API format=openai_chat_completions (cli_flag_override)
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Skipping image OS validation for hb__1512c8c062012f25805d22a90ae87d49: docker inspect returned 1
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Skipping image OS validation for hb__d57f697c3429cbf93904b920530cb4df: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Command outputs captured
+Command outputs captured
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Command outputs captured
+Running command: pi_instruction_af9ec64fa2fa4fd78b5897b6bdcce9c9="$PI_INSTRUCTION_AF9EC64FA2FA4FD78B5897B6BDCCE9C9"; unset PI_INSTRUCTION_AF9EC64FA2FA4FD78B5897B6BDCCE9C9; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_af9ec64fa2fa4fd78b5897b6bdcce9c9" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model qwen/qwen3-30b-a3b 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_58e74f0bf0d74bcbb7d14f2ab1f253b5="$PI_INSTRUCTION_58E74F0BF0D74BCBB7D14F2AB1F253B5"; unset PI_INSTRUCTION_58E74F0BF0D74BCBB7D14F2AB1F253B5; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_58e74f0bf0d74bcbb7d14f2ab1f253b5" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model qwen/qwen3-30b-a3b 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Running command: pi_instruction_c1959201d9d44982a9bceef8240e6221="$PI_INSTRUCTION_C1959201D9D44982A9BCEEF8240E6221"; unset PI_INSTRUCTION_C1959201D9D44982A9BCEEF8240E6221; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_c1959201d9d44982a9bceef8240e6221" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model qwen/qwen3-30b-a3b 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Command outputs captured
+Running command: pi_instruction_6bd3094ebf5f4f22995ae11ca20a9056="$PI_INSTRUCTION_6BD3094EBF5F4F22995AE11CA20A9056"; unset PI_INSTRUCTION_6BD3094EBF5F4F22995AE11CA20A9056; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_6bd3094ebf5f4f22995ae11ca20a9056" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model qwen/qwen3-30b-a3b 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to jobs\heldout-b\olofk__fusesoc-776_interface__q2Bv8dK\agent\trajectory.json
+Command outputs captured
+Collecting main service artifacts
+Wrote Pi trajectory to jobs\heldout-b\nesquena__hermes-webui-330_inter__5EWHuUo\agent\trajectory.json
+Collecting main service artifacts
+Command outputs captured
+Command outputs captured
+Wrote Pi trajectory to jobs\heldout-b\pyinfra-dev__pyinfra-1679_interf__o2hLtFk\agent\trajectory.json
+Wrote Pi trajectory to jobs\heldout-b\copier-org__copier-2646__73EWMFp\agent\trajectory.json
+Collecting main service artifacts
+Collecting main service artifacts
+Skipping image OS validation for hb__2afc6f7942392f324530d47458610a33: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Command outputs captured
+Running command: pi_instruction_44c25d20fc014fdd974513bd4f07e9e3="$PI_INSTRUCTION_44C25D20FC014FDD974513BD4F07E9E3"; unset PI_INSTRUCTION_44C25D20FC014FDD974513BD4F07E9E3; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_44c25d20fc014fdd974513bd4f07e9e3" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model qwen/qwen3-30b-a3b 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to jobs\heldout-b\sigma67__ytmusicapi-909_interfac__Bigry4o\agent\trajectory.json
+Collecting main service artifacts
