@@ -1,0 +1,17 @@
+schema_version: 1
+n_samples: 1
+tasks:
+  # The two heldout-a trials killed by Docker-engine 500s (infrastructure, not
+  # the agent) — rerun solo. Same config as config-a.yaml otherwise.
+  - name: swe-rebench/nesquena__hermes-webui-330_interface
+  - name: swe-rebench/sigma67__ytmusicapi-909_interface
+environment:
+  type: docker
+agents:
+  - import_path: routed_pi:RoutedPi
+    kwargs:
+      version: "1.6.1"
+    model_name: glm-5.3
+    base_url: https://api.z.ai/api/paas/v4
+    model_api_key_name: ZAI_API_KEY
+    model_api_format: openai_chat_completions

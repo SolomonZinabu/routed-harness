@@ -61,7 +61,8 @@ def trial_figures(trial_dir: Path, prices: dict[str, dict]) -> dict:
     fig = {
         "trial": trial_dir.name,
         "model": model,
-        "reward": result.get("verifier_result", {}).get("rewards", {}).get("reward"),
+        "reward": (result.get("verifier_result") or {}).get("rewards", {}).get("reward"),
+        "errored": bool(result.get("exception_info")),
         "prompt": prompt, "cached": cached, "fresh": fresh, "completion": completion,
         "cost": cost,
     }
