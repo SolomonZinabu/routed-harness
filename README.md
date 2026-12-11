@@ -59,6 +59,12 @@ PYTHONPATH=eval ROUTED_MOUNT=1 harbor run -c eval/jobs/config-best.yaml
 Each config lists its task ids; the held-out ids live in `HELDOUT.md` (committed unchanged as
 shared). `eval/guard.py` refuses to run a held-out id under a tuning config.
 
+## Published package
+
+The plugin itself (without the coursework artifacts) is published as a standalone package:
+[github.com/SolomonZinabu/routed-pi](https://github.com/SolomonZinabu/routed-pi) — same
+source, MIT license, usage documentation for running it outside this evaluation harness.
+
 ## Credit and own parts
 
 The architecture follows the reference pattern shared by the course team (a `SafePi`-style
