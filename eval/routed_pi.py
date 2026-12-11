@@ -67,27 +67,36 @@ class RoutedPi(Pi):
     CHEAP_PROVIDER_KEY = "routed-cheap"          # namespace inside Pi's models.json
     STRONG_PROVIDER_KEY = "harbor-endpoint"      # harbor's custom-provider namespace
 
+    # Our install fetches nvm + Node 22 + Pi over the network; harbor's 360 s
+    # default is too tight when the registry is slow (smoke-b1 died to it).
+    DEFAULT_SETUP_TIMEOUT_SEC = 900.0
+
     @classmethod
     def _cheap_pool(cls) -> dict[str, str]:
-        """Cheap-side endpoints from the environment (mirrors config-best.yaml)."""
+        """Cheap-side endpoints from the environment (mirrors config-best.yaml).
+
+        Pool history (evidence in FAILURES.md): Google's direct endpoint 404s
+        gemini-2.5-flash-lite for new API keys; via OpenRouter it served ~30-40%
+        empty finishes on large agent payloads (smoke-b4/b5, replayed from the
+        host). qwen/qwen3-30b-a3b via OpenRouter was clean 5/5 on the same
+        payload — same price tier, ratio 0.697/0.12 = 5.81x (>= 3x rule).
+        """
         import os
         return {
-            "id": os.environ.get("ROUTED_CHEAP_MODEL_ID", "gemini-2.5-flash-lite"),
-            "base_url": os.environ.get("ROUTED_CHEAP_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
-            "api_key_env": os.environ.get("ROUTED_CHEAP_KEY_ENV", "GEMINI_API_KEY"),
+            "id": os.environ.get("ROUTED_CHEAP_MODEL_ID", "qwen/qwen3-30b-a3b"),
+            "base_url": os.environ.get("ROUTED_CHEAP_BASE_URL", "https://openrouter.ai/api/v1"),
+            "api_key_env": os.environ.get("ROUTED_CHEAP_KEY_ENV", "OPENROUTER_API_KEY"),
         }
 
     @classmethod
     def resolve_model_connection_config(cls, model_name, resolve_env, **options):
+        import dataclasses
+
         conn = super().resolve_model_connection_config(model_name, resolve_env, **options)
         cheap = cls._cheap_pool()
-        extra_env = {}
-        value = (resolve_env or {}).get(cheap["api_key_env"]) or os.environ.get(cheap["api_key_env"])
-        if value:
-            # resolve_env entries are (source, value) pairs; pass the raw value through.
-            extra_env[cheap["api_key_env"]] = value[1] if isinstance(value, tuple) else value
-        if getattr(conn, "env", None) is not None:
-            conn.env = {**dict(conn.env), **extra_env}
+        value = os.environ.get(cheap["api_key_env"])
+        if value and getattr(conn, "env", None):
+            conn = dataclasses.replace(conn, env={**dict(conn.env), cheap["api_key_env"]: value})
         return conn
 
     def _build_custom_models_json(self, access, model_id):
@@ -95,15 +104,24 @@ class RoutedPi(Pi):
         if base is None:
             return base
         cheap = self._cheap_pool()
-        if not os.environ.get(cheap["api_key_env"]):
-            # Pinned A/B runs carry no cheap key: no second provider entry.
-            return base
-        base["providers"][self.CHEAP_PROVIDER_KEY] = {
-            "baseUrl": cheap["base_url"],
-            "apiKey": f"${cheap['api_key_env']}",
-            "api": "openai-completions",
-            "models": [{"id": cheap["id"]}],
-        }
+        if os.environ.get(cheap["api_key_env"]) and model_id != cheap["id"]:
+            # Best runs: the cheap side joins as a second provider so the
+            # extension's pi.setModel can switch mid-session. (B runs already
+            # have the cheap model as the primary — no duplicate entry.)
+            base["providers"][self.CHEAP_PROVIDER_KEY] = {
+                "baseUrl": cheap["base_url"],
+                "apiKey": f"${cheap['api_key_env']}",
+                "api": "openai-completions",
+                "models": [{"id": cheap["id"]}],
+            }
+        # Google's OpenAI-compat endpoint rejects OpenAI-only request fields Pi
+        # sends by default — smoke-b2 died to 400 'Unknown name "store"'. The
+        # documented fix is the model-level compat flag (Pi docs,
+        # models-configuration.md: supportsStore, "verified differences ...").
+        for prov in base["providers"].values():
+            for model in prov.get("models", []):
+                if model.get("id") == cheap["id"]:
+                    model.setdefault("compat", {})["supportsStore"] = False
         return base
 
     def build_cli_flags(self) -> str:
@@ -126,9 +144,12 @@ class RoutedPi(Pi):
             command=(
                 "set -euo pipefail; "
                 'export NVM_DIR="$HOME/.nvm"; '
+                'mkdir -p "$NVM_DIR" && '  # install.sh refuses if NVM_DIR is set but missing
                 "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh "
-                '| env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && '
-                '\\"$NVM_DIR/nvm.sh\\" && '
+                # METHOD=script: tarball via curl, not a git clone — the clone's
+                # GnuTLS path died transiently in-container (smoke-b6)
+                '| env -u NODE_VERSION NVM_DIR="$NVM_DIR" METHOD=script bash && '
+                '. "$NVM_DIR/nvm.sh" && '
                 "nvm install 22 && nvm alias default 22 && npm -v && "
                 f"npm install -g --ignore-scripts {self._package_name()}{version_spec} && "
                 "pi --version"

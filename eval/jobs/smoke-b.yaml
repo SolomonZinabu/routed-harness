@@ -1,0 +1,15 @@
+schema_version: 1
+n_samples: 1
+tasks:
+  - path: datasets/swe-rebench-07-2026/HKUDS__nanobot-4048
+environment:
+  type: docker
+agents:
+  - import_path: routed_pi:RoutedPi
+    kwargs:
+      version: "1.6.1"
+    model_name: qwen/qwen3-30b-a3b   # via OpenRouter (see prices/providers.json pool history)
+    skip_model_parsing: true
+    base_url: https://openrouter.ai/api/v1
+    model_api_key_name: OPENROUTER_API_KEY
+    model_api_format: openai_chat_completions

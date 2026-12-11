@@ -4,8 +4,8 @@
 {
   "version": "0.1.0-draft",
   "allowedModels": {
-    "strong": "TODO-strong-model-id",
-    "cheap": "TODO-cheap-model-id"
+    "strong": "glm-5.3",
+    "cheap": "qwen/qwen3-30b-a3b"
   },
   "costCeilingPerTaskMinor": 0,
   "latencyTargetP50Ms": 0,

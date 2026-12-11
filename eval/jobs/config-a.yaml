@@ -8,6 +8,8 @@ environment:
   type: docker
 agents:
   - import_path: routed_pi:RoutedPi
+    kwargs:
+      version: "1.6.1"
     model_name: glm-5.3
     base_url: https://api.z.ai/api/paas/v4
     model_api_key_name: ZAI_API_KEY

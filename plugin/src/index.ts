@@ -18,8 +18,11 @@ import { activeSignals, type SignalState } from "./signals.ts";
 import { writeRecord, type DecisionRecord } from "./traces.ts";
 
 const STRONG_ID = process.env.ROUTED_STRONG_MODEL ?? "harbor-endpoint/glm-5.3";
-const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "routed-cheap/gemini-2.5-flash-lite";
-const TRACE_PATH = process.env.ROUTED_TRACES ?? "/tmp/routed-harness/traces/decisions.jsonl";
+const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "routed-cheap/qwen/qwen3-30b-a3b";
+// /logs/agent is bind-mounted to the trial dir on the host, so traces survive
+// container teardown; /tmp is only a fallback for runs outside Harbor.
+const TRACE_PATH =
+  process.env.ROUTED_TRACES ?? "/logs/agent/routed-decisions.jsonl";
 const DECISIONS_SHOWN = 5;
 
 // List prices mirror prices/providers.json (source of truth for figures);
@@ -28,7 +31,7 @@ const PRICES: Record<Tier, ProviderPrices> = {
   // VERIFY against providers.json at build time (npm run typecheck + a loader TODO);
   // values below are the sourced list prices per token, x1M when reading.
   strong: { input: 0.000000697, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
-  cheap: { input: 0.0000001, cachedRead: 0.00000001, cacheWritePremium: 0.8333, cacheLifetimeMin: 5 },
+  cheap: { input: 0.00000012, cachedRead: 0.00000012, cacheWritePremium: 1.0, cacheLifetimeMin: 5 }, // qwen publishes no cached-read discount via OpenRouter: cached priced as fresh input
 };
 
 interface RoutedState {
@@ -52,7 +55,7 @@ export default function routed(pi: any): void {
     sensitiveTouched: false, cleanTurns: 0, routingOn: true, lastRecords: [], pendingActual: null,
   };
   const fs = traceWriter(TRACE_PATH);
-  const currentTier = (ctx: any): Tier => (ctx?.model?.id?.includes("flash-lite") ? "cheap" : "strong");
+  const currentTier = (ctx: any): Tier => (ctx?.model?.id?.includes("qwen3-30b") ? "cheap" : "strong");
 
   // --- signals -----------------------------------------------------------------
   pi.on("tool_execution_end", (event: any) => {

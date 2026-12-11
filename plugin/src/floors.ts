@@ -20,7 +20,7 @@ export const DEFAULT_POLICY: Policy = {
   // Final values live in policy/policy.json (validated against policy.schema.json)
   // and are kept in sync with this default; the version tags the pair.
   version: "0.1.0-draft",
-  allowedModels: { strong: "z-ai/glm-5.3", cheap: "google/gemini-2.5-flash-lite" },
+  allowedModels: { strong: "glm-5.3", cheap: "qwen/qwen3-30b-a3b" },
   costCeilingPerTaskMinor: 0,
   latencyTargetP50Ms: 0,
   sensitiveFloors: { pathPrefixes: ["payments/", "auth/"], minimumTier: "strong" },

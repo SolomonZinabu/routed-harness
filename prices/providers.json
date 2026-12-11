@@ -1,5 +1,5 @@
 {
-  "//": "List prices per token (USD), the source of truth for every cost figure. Retrieved 2026-12-11 from the OpenRouter models API (https://openrouter.ai/api/v1/models) and cross-checked against Google's published page (https://aistudio.google.com/docs/pricing: flash-lite input 0.10, output 0.40, cached 0.01 — matches). No number here is invented. Provider ratio rule: dearest >= 3x cheapest per token — glm-5.3 0.697 vs flash-lite 0.100 = 6.97x. NOTE the real asymmetry the router must model: z.ai's cached read for glm-5.3 is barely discounted (0.689 vs 0.697 input) while Gemini's flash-lite cache reads at 0.1x input; z.ai lists no separate cache-write premium (treated as 1.0x); Gemini charges cache storage per hour instead (documented on Google's page).",
+  "//": "List prices per token (USD), the source of truth for every cost figure. Retrieved 2026-12-11 from the OpenRouter models API (https://openrouter.ai/api/v1/models) and cross-checked against Google's published page (https://aistudio.google.com/docs/pricing: flash-lite input 0.10, output 0.40, cached 0.01 — matches). No number here is invented. Provider ratio rule: dearest >= 3x cheapest per token — glm-5.3 0.697 vs qwen3-30b-a3b 0.120 = 5.81x. NOTE the cache economics the router must model: z.ai's cached read for glm-5.3 is barely discounted (0.689 vs 0.697 input; no separate cache-write premium, treated as 1.0x) and the qwen side publishes no cached-read discount at all via OpenRouter (cached = fresh input) — so NEITHER side gives a warm-cache read discount, which makes the no-switch-while-warm policy cheap to hold and switching comparatively less penalized.",
   "decidedOn": "2026-12-11",
   "providers": [
     {
@@ -9,21 +9,34 @@
       "envKey": "ZAI_API_KEY",
       "baseUrl": "https://api.z.ai/api/paas/v4",
       "apiFormat": "openai-chat-completions",
-      "pricesPerToken": { "input": 0.000000697, "output": 0.0000014, "cachedRead": 0.000000689, "cacheWritePremium": 1.0, "cacheLifetimeMin": null },
+      "pricesPerToken": {
+        "input": 6.97e-07,
+        "output": 1.4e-06,
+        "cachedRead": 6.89e-07,
+        "cacheWritePremium": 1.0,
+        "cacheLifetimeMin": null
+      },
       "cacheLifetimeNote": "no TTL published on the sources retrieved; measured from our own logs during tuning and recorded in DESIGN.md",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
       "sourceDate": "2026-12-11"
     },
     {
-      "provider": "google",
-      "modelId": "gemini-2.5-flash-lite",
+      "provider": "qwen (transport: OpenRouter)",
+      "modelId": "qwen/qwen3-30b-a3b",
       "side": "cheap",
-      "envKey": "GEMINI_API_KEY",
-      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "envKey": "OPENROUTER_API_KEY",
+      "baseUrl": "https://openrouter.ai/api/v1",
       "apiFormat": "openai-chat-completions",
-      "pricesPerToken": { "input": 0.0000001, "output": 0.0000004, "cachedRead": 0.00000001, "cacheWritePremium": 0.8333, "cacheLifetimeMin": null },
-      "cacheLifetimeNote": "Google publishes cache storage pricing ($1.00/M tokens/hour) rather than a fixed TTL; implicit-context-cache TTL and any write premium are measured from our own logs during tuning and recorded in DESIGN.md",
-      "sourceUrl": "https://openrouter.ai/api/v1/models cross-checked with https://aistudio.google.com/docs/pricing",
+      "pricesPerToken": {
+        "input": 1.2e-07,
+        "output": 5e-07,
+        "cachedRead": 1.2e-07,
+        "cacheWritePremium": 1.0,
+        "cacheLifetimeMin": null
+      },
+      "poolHistory": "Original cheap side was google/gemini-2.5-flash-lite. Two recorded reasons for the switch (evidence preserved in FAILURES.md): (1) Google's direct endpoint 404s it for new API keys ('no longer available to new users', smoke-b3, 2026-12-11); (2) via OpenRouter it intermittently returned empty finishes on large agent payloads — 1 empty + 1 error in 5 identical host-side replays of the exact failing request, and pinned routing (ignore flex / priority-only) did not help — while the SWE task needs those payloads. qwen/qwen3-30b-a3b was clean 5/5 on the same payload. Ratio vs strong: 0.697/0.12 = 5.81x (>= 3x rule preserved).",
+      "cachedReadNote": "OpenRouter lists no cached-read discount for this model: cached tokens are priced as fresh input (cachedRead = input).",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
       "sourceDate": "2026-12-11"
     }
   ]

@@ -9,6 +9,8 @@ environment:
 agents:
   # Run with: PYTHONPATH=eval harbor run -c eval/jobs/config-best.yaml
   - import_path: routed_pi:RoutedPi
+    kwargs:
+      version: "1.6.1"
     model_name: glm-5.3          # session starts strong; the router decides every call after
     base_url: https://api.z.ai/api/paas/v4
     model_api_key_name: ZAI_API_KEY
@@ -17,7 +19,7 @@ agents:
       ROUTED_MOUNT: "1"
       ROUTED_ENGINE: rules
       ROUTED_STRONG_MODEL: harbor-endpoint/glm-5.3
-      ROUTED_CHEAP_MODEL: routed-cheap/gemini-2.5-flash-lite
+      ROUTED_CHEAP_MODEL: routed-cheap/qwen/qwen3-30b-a3b
       # TODO (tomorrow): RoutedPi writes a custom models.json carrying BOTH pool
       # entries (strong via ZAI_API_KEY, cheap via GEMINI_API_KEY) so pi.setModel
       # can switch inside one session; GEMINI_API_KEY passes through env.
