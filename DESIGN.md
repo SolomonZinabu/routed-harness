@@ -14,8 +14,10 @@ one-sentence reason. They are swappable without touching the policy: `ROUTED_ENG
   to advise until tuned (thresholds from tuning runs, not guesses).
 - **jev** (`engines/jev.ts`) — a hosted classifier asked one A/B question built from the same
   Features. Its answer is validated hard (stop reason, valid choice, confidence in range); an
-  invalid answer throws and the run falls back to holding the current tier. [Probe wiring is
-  pending; rules is the default engine for the reported runs unless stated in RESULTS.md.]
+  invalid answer throws and the run falls back to holding the current tier. The probe
+  (`engines/jevProbe.ts`) asks a hosted stand-in via OpenRouter with a strict-JSON prompt and
+  maps the reply into the validated shape; it landed after the reported runs froze, so rules
+  is the reported engine and jev is proven on tuning tasks.
 
 The engine only advises. `floors.ts` decides: sensitive paths floor to strong; a step-down on a
 warm cache is deferred; everything else passes through. The policy triple

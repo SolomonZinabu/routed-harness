@@ -12,6 +12,7 @@ re-derives the numeric ones offline; a claim without evidence does not appear he
 | 5 | A model change takes effect at the next LLM call | **VERIFIED BY RUN**: verify-best2 (`traces/verify-best2__*.jsonl`) — six `model_change` session events (`routed-cheap qwen/qwen3-30b-a3b` ↔ `harbor-endpoint glm-5.3`), tier sequence across 12 decisions |
 | 6 | Every decision is priced before the switch and reconciled with provider-reported usage after | decision records: `estimate` (stayCost/switchCost/paysImmediately) + `actualUsage` on every record (39/39 smoke-best1, 34 tuning-best1, 12 verify-best2) |
 | 7 | The rules engine uses no LLM anywhere | `plugin/src/engines/rules.ts` — pure threshold logic; refuses to advise on unset thresholds (unit-tested) |
+| 7a | The Jev engine's answers are hard-validated: a malformed classifier reply throws and the tier holds | `plugin/src/engines/jev.ts` + `engines/jevProbe.ts` (strict-JSON probe) + `plugin/test/jevprobe.test.ts` (valid/fenced/HTTP-error/non-JSON cases) |
 | 8 | The policy floors beat engine advice: sensitive paths force strong; warm cache defers step-downs | `plugin/test/floors.test.ts` (unit tests) + tuning-best1's run: engine advised cheap 33×, floor deferred 33× |
 | 9 | The brief's 3,000-vs-15,000 anchor on a 60k prefix is what the estimator computes | `plugin/test/estimator.test.ts` |
 | 10 | A compaction is treated as a cache reset | `plugin/test/conversation.test.ts` |

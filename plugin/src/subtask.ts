@@ -15,3 +15,15 @@ export interface SubtaskSpec {
 export function draftSpec(goal: string, knowns: string[], acceptance: string): SubtaskSpec {
   return { goal, constraints: ["do not modify files outside the stated scope"], knowns, acceptance };
 }
+
+/** The child's ENTIRE context: the spec, rendered. Nothing else is sent —
+ *  a fresh context by construction, priced cold by the switch estimator. */
+export function renderSpecPrompt(spec: SubtaskSpec): string {
+  return [
+    `Goal: ${spec.goal}`,
+    spec.constraints.length ? `Constraints:\n${spec.constraints.map((c) => `- ${c}`).join("\n")}` : "",
+    spec.knowns.length ? `Known facts (do not rediscover these):\n${spec.knowns.map((k) => `- ${k}`).join("\n")}` : "",
+    `Acceptance: ${spec.acceptance}`,
+    "Return only the result the acceptance criterion describes.",
+  ].filter(Boolean).join("\n\n");
+}

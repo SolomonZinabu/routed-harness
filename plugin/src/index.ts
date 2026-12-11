@@ -10,8 +10,11 @@
 //   session_compact · pi.setModel · pi.registerCommand · ctx.model
 // Anything marked VERIFY is checked by `npm run typecheck` before a run.
 
-import type { Advice, Features, Tier } from "./engine.ts";
+import type { Advice, Engine, Features, Tier } from "./engine.ts";
 import { rulesEngine, DEFAULT_RULES, type RulesConfig } from "./engines/rules.ts";
+import { jevEngine } from "./engines/jev.ts";
+import { makeOpenRouterProbe } from "./engines/jevProbe.ts";
+import { draftSpec, renderSpecPrompt } from "./subtask.ts";
 import { applyPolicy, DEFAULT_POLICY } from "./floors.ts";
 import { priceNextCall, type ProviderPrices, type SwitchEstimate } from "./estimator.ts";
 import { activeSignals, type SignalState } from "./signals.ts";
@@ -118,7 +121,19 @@ function rulesConfigFromEnv(): RulesConfig {
 
 export default function routed(pi: any): void {
   const rulesCfg = rulesConfigFromEnv();
-  const engine = rulesEngine(rulesCfg); // jev lands with its probe; rules is the no-LLM floor
+  // Engine choice: rules (no LLM, the default and the reported engine) or jev
+  // (hosted stand-in classifier via OpenRouter, hard-validated answers). A
+  // missing key or probe failure falls back to rules — the run never breaks.
+  let engine: Engine = rulesEngine(rulesCfg);
+  if (process.env.ROUTED_ENGINE === "jev") {
+    const key = process.env.OPENROUTER_API_KEY;
+    const model = process.env.ROUTED_JEV_MODEL ?? "qwen/qwen3-30b-a3b"; // the pool's cheap model as stand-in classifier
+    if (key) {
+      engine = jevEngine(makeOpenRouterProbe(model, key));
+    } else {
+      pi.logs?.warn?.("[routed] ROUTED_ENGINE=jev but no OPENROUTER_API_KEY; using rules");
+    }
+  }
   const state: RoutedState = {
     signals: { failedCommandsInARow: 0, failingTests: false, sameRegionEdits: 0, turnsWithoutProgress: 0, cleanTurnsAtHighTier: 0 },
     calls: 0, prefixTokens: 0, lastCallAtMs: Date.now(), compactedAtMs: 0,
@@ -307,6 +322,83 @@ export default function routed(pi: any): void {
   });
 
   // --- /route and /route off ------------------------------------------------------
+  // --- level-2 routing: the delegate tool -----------------------------------
+  // A sub-task handed to a FRESH context on the cheap side, built from a
+  // written spec (subtask.ts) — the parent's history is never sent. Capped by
+  // ROUTED_SUBTASK_MAX (default 8) so a delegation-happy session cannot run
+  // away; every call's usage lands in the receipt totals and a trace record.
+  const SUBTASK_MAX = Number(process.env.ROUTED_SUBTASK_MAX ?? "8");
+  let subtasksRun = 0;
+  try {
+    pi.registerTool?.({
+      name: "delegate",
+      label: "Delegate sub-task",
+      description:
+        "Hand a self-contained sub-task (lookup, summary, verification) to a cheaper model " +
+        "running from a written spec. The sub-task must not need this conversation's history.",
+      promptGuidelines: [
+        "Use delegate for self-contained lookups, summaries, or checks whose inputs you can state fully.",
+        "Do not use delegate for work that depends on context you have not written down.",
+      ],
+      parameters: {
+        type: "object",
+        properties: {
+          goal: { type: "string", description: "One sentence: what the sub-task must produce" },
+          knowns: { type: "array", items: { type: "string" }, description: "Facts the sub-task should not rediscover" },
+          acceptance: { type: "string", description: "How to recognize a correct result" },
+        },
+        required: ["goal", "acceptance"],
+        additionalProperties: false,
+      },
+      async execute(_toolCallId: any, params: any) {
+        if (subtasksRun >= SUBTASK_MAX) {
+          return { content: [{ type: "text", text: `delegate cap reached (${SUBTASK_MAX}); do this yourself.` }] };
+        }
+        const key = process.env.OPENROUTER_API_KEY;
+        if (!key) {
+          return { content: [{ type: "text", text: "delegate unavailable (no cheap-side key)." }] };
+        }
+        const spec = draftSpec(String(params.goal), (params.knowns ?? []).map(String), String(params.acceptance));
+        const prompt = renderSpecPrompt(spec); // the child's ENTIRE context
+        subtasksRun += 1;
+        try {
+          const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: CHEAP_ID.split("/").slice(1).join("/"),
+              max_tokens: 2000,
+              store: false,
+              messages: [{ role: "user", content: prompt }],
+            }),
+          });
+          if (!res.ok) return { content: [{ type: "text", text: `delegate failed: HTTP ${res.status}` }] };
+          const body: any = await res.json();
+          const text: string = body?.choices?.[0]?.message?.content ?? "";
+          const u = body?.usage ?? {};
+          // Receipt totals + a trace record: the sub-task is a real model call.
+          state.usage.cheap.input += u.prompt_tokens ?? 0;
+          state.usage.cheap.output += u.completion_tokens ?? 0;
+          state.usage.cheap.calls += 1;
+          fs({
+            ts: new Date().toISOString(),
+            taskId: process.env.HARBOR_TASK_ID ?? "unknown",
+            callIndex: -subtasksRun, // negative: sub-task, not a main-loop call
+            engine: "subtask",
+            features: { callsSoFar: state.calls, current: "strong", cleanBreakOK: false, lastEditFailed: false, editsSoFar: 0, activeSignals: [], promptTokens: u.prompt_tokens ?? 0 },
+            adviceTier: "cheap", adviceEffort: "low", adviceConfidence: 1,
+            decision: { tier: "cheap", effort: "low", rule: `subtask delegated (fresh spec context, ${prompt.length} chars)` },
+            estimate: null,
+            actualUsage: { input: u.prompt_tokens ?? 0, cachedRead: 0, cacheWrite: 0, output: u.completion_tokens ?? 0 },
+          });
+          return { content: [{ type: "text", text: text || "(empty result)" }] };
+        } catch (err) {
+          return { content: [{ type: "text", text: `delegate failed: ${(err as Error).message}` }] };
+        }
+      },
+    });
+  } catch { /* registerTool unavailable in this Pi build: level-2 stays spec-only */ }
+
   pi.registerCommand("route", {
     description: "Explain the latest routing decisions; `/route off` pins one model.",
     handler: async (args: any, ctx: any) => {

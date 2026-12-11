@@ -2,19 +2,22 @@
 
 The rubric caps any row at 3 when a gap is undisclosed; this file is the disclosure.
 
-1. **The Jev engine did not run in the reported runs.** Its interface, hard answer
-   validation, and fallback-on-invalid exist (`plugin/src/engines/jev.ts`), but the hosted
-   classifier probe was never wired to a live endpoint before the deadline. The reported
-   engine is `rules` (no LLM). DESIGN.md says the same.
+1. **The reported runs use the rules engine; Jev ran only on tuning tasks.** The Jev
+   engine's interface and hard answer validation existed from the start
+   (`plugin/src/engines/jev.ts`); its live probe (a hosted stand-in classifier via
+   OpenRouter, strict-JSON, unit-tested against malformed answers) landed after the
+   reported runs were frozen and is proven on tuning tasks — not in the reported A/B/Best.
 
 2. **Cache TTL is a working value, not a measured constant.** Neither provider publishes
    one (providers.json `cacheLifetimeNote`). The router uses 5 minutes, env-overridable
    (`ROUTED_CACHE_TTL_MIN`). Our logs show the read-side effect (97% of prompt tokens read
    cached on the A smokes), but the TTL boundary itself was not swept.
 
-3. **The sub-task routing level is specified, not exercised.** `subtask.ts` defines the
-   fresh-context-from-written-spec level; the reported tasks are single-session, so no
-   reported run spawns a sub-task.
+3. **The sub-task level is implemented but not observed in a run.** `subtask.ts` builds
+   the written spec and renders the child's entire context from it; the `delegate` tool
+   (registered via `pi.registerTool`, capped by `ROUTED_SUBTASK_MAX`, usage lands in the
+   receipt and traces) hands such specs to the cheap side. Unit-tested; no tuning or
+   reported run's model chose to call it, so it lacks run evidence.
 
 4. **Reported Best runs mostly hold tier — by economics, not by failure.** With no
    cached-read discount on either side, the warm-cache floor defers every step-down until
