@@ -8,8 +8,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { priceNextCall } from "../src/estimator.ts";
 
-const strongish = { input: 1, cachedRead: 0.05, cacheWritePremium: 1.0, cacheLifetimeMin: 5 };
-const fiveTimesCheaper = { input: 0.2, cachedRead: 0.01, cacheWritePremium: 1.25, cacheLifetimeMin: 5 };
+const strongish = { input: 1, output: 2, cachedRead: 0.05, cacheWritePremium: 1.0, cacheLifetimeMin: 5 };
+const fiveTimesCheaper = { input: 0.2, output: 0.5, cachedRead: 0.01, cacheWritePremium: 1.25, cacheLifetimeMin: 5 };
 const PREFIX = 60_000;
 
 test("the brief's worked example: stay 3,000 vs switch 15,000", () => {

@@ -5,6 +5,7 @@
 export interface ProviderPrices {
   // All per million tokens, in USD, at LIST price (prices/providers.json is the source of truth).
   input: number;
+  output: number; // used by the receipt/ceiling spend accounting; the switch-vs-stay anchor itself is prefix-only
   cachedRead: number;
   cacheWritePremium: number; // multiplier on base input for a cache write
   cacheLifetimeMin: number;  // idle minutes before the cache expires

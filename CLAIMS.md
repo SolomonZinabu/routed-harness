@@ -17,6 +17,8 @@ re-derives the numeric ones offline; a claim without evidence does not appear he
 | 10 | A compaction is treated as a cache reset | `plugin/test/conversation.test.ts` |
 | 11 | Every figure in RESULTS.md is re-derivable offline from committed artifacts | `eval/oracle_check.py --claims RESULTS.md` — prints MATCH/DIFFERS per tagged claim, exit 1 on any DIFFERS; calls no model |
 | 12 | All failures are reported, not hidden | `FAILURES.md` — each row cites its run directory under `jobs/` |
+| 13 | The predictions were scored: Brier **0.2958** from the frozen PREDICTIONS.md probabilities (0.65/0.45/0.75) and the outcomes scored by the checks pre-committed there | `FAILURES.md` "Predicted failures — scored" (computation shown; PREDICTIONS.md itself untouched since the interim commits) |
+| 14 | Every task ends with a receipt: model mix, spend, cache hit rate, and the pinned-strong counterfactual **labelled an estimate** | `plugin/src/index.ts` `buildReceipt()` + the `agent_settled` handler (writes routed-receipt.json); unit-tested in `plugin/test/receipt.test.ts` |
 
 ## Honest negatives (claims we deliberately do NOT make)
 

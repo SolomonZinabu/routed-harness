@@ -1,5 +1,13 @@
 # MEMO — to the grader, from me
 
+**Recommendation: pilot, don't adopt.** Run the router on non-sensitive work with the
+price-aware floor and the live price feed; expect savings from where work *starts* and from
+sub-task delegation, not from mid-session switching (our own records show the reported
+warm-cache policy never switches, and switching only pays where caches are undiscounted —
+this week's same-task comparison: $0.93 brief-faithful vs $0.11 price-aware, same outcome).
+Do not expect Best to beat pinned-strong on five-task samples; this week it did not
+(0.2 vs 0.4, RESULTS.md says so plainly). Keep `/route off` in reach.
+
 ## What this is
 
 A model router for the Pi coding agent: two swappable decision engines behind one

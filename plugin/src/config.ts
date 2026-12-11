@@ -14,8 +14,8 @@ export interface Pool {
 export function loadConfig(): { policy: Policy; pool: Pool } {
   const policy = DEFAULT_POLICY;
   const pool = {
-    strong: { modelId: "TODO-strong", prices: { input: 0, cachedRead: 0, cacheWritePremium: 0, cacheLifetimeMin: 0 } },
-    cheap: { modelId: "TODO-cheap", prices: { input: 0, cachedRead: 0, cacheWritePremium: 0, cacheLifetimeMin: 0 } },
+    strong: { modelId: "TODO-strong", prices: { input: 0, output: 0, cachedRead: 0, cacheWritePremium: 0, cacheLifetimeMin: 0 } },
+    cheap: { modelId: "TODO-cheap", prices: { input: 0, output: 0, cachedRead: 0, cacheWritePremium: 0, cacheLifetimeMin: 0 } },
   };
   for (const side of ["strong", "cheap"] as const) {
     if (pool[side].modelId.startsWith("TODO")) {

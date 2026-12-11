@@ -34,8 +34,9 @@ deferred — the estimator prices it first, and the brief's worked example says 
 a 60,000-token warm prefix costs ~3,000 token-equivalents; switching costs ~15,000. Floors
 that push *up* are never deferred.
 
-**Cost ceiling.** A per-task cost ceiling (in minor units) alerts and stops escalation.
-[Set from tuning runs before the held-out runs; until then the router holds tier.]
+**Cost ceiling.** A per-task cost ceiling alerts and stops escalation: when spend passes
+`ROUTED_COST_CEILING_USD`, the router notifies and pins (`/route` shows it). Unset (0) in the
+reported runs — disclosed in KNOWN_GAPS — so no reported run was ceiling-stopped.
 
 **One command off.** `/route off` pins the session to one model and the router stops deciding.
 `/route on` resumes. `/route` shows the last decisions in plain words.

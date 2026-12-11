@@ -30,6 +30,31 @@ const CACHE_TTL_MIN = Number(process.env.ROUTED_CACHE_TTL_MIN ?? "5");
 // Experimental (post-submission): defer warm step-downs only when staying is
 // priced cheaper — the brief's absolute rule overpays on undiscounted caches.
 const PRICE_AWARE = process.env.ROUTED_PRICE_AWARE === "1";
+// Per-task cost ceiling in USD (POLICY.md: alerts and stops escalation). 0 = unset.
+const COST_CEILING_USD = Number(process.env.ROUTED_COST_CEILING_USD ?? "0");
+
+/** The end-of-task receipt: model mix, spend, cache hit rate, and the
+ *  counterfactual cost of running the SAME usage pinned to the strong model —
+ *  an ESTIMATE (same tokens at strong list prices), labelled as such. */
+export function buildReceipt(
+  usage: Record<Tier, { input: number; cached: number; output: number; calls: number }>,
+  prices: Record<Tier, ProviderPrices>,
+): Record<string, unknown> {
+  const cost = (t: Tier) =>
+    usage[t].input * prices[t].input + usage[t].cached * prices[t].cachedRead + usage[t].output * prices[t].output;
+  const totalIn = usage.strong.input + usage.cheap.input;
+  const totalCached = usage.strong.cached + usage.cheap.cached;
+  const pinnedStrongEstimate =
+    (totalIn - usage.strong.cached - usage.cheap.cached) * prices.strong.input +
+    (usage.strong.cached + usage.cheap.cached) * prices.strong.cachedRead +
+    (usage.strong.output + usage.cheap.output) * prices.strong.output;
+  return {
+    modelMix: { strongCalls: usage.strong.calls, cheapCalls: usage.cheap.calls },
+    spendUsd: { actual: cost("strong") + cost("cheap"), strong: cost("strong"), cheap: cost("cheap") },
+    cacheHitRate: totalIn > 0 ? (usage.strong.cached + usage.cheap.cached) / totalIn : null,
+    counterfactualPinnedStrongUsd: { estimate: true, value: pinnedStrongEstimate },
+  };
+}
 
 // List prices mirror prices/providers.json (source of truth for figures);
 // loaded here as the running copy the estimator uses. ROUTED_PRICES_FILE overrides
@@ -38,8 +63,8 @@ const PRICES: Record<Tier, ProviderPrices> = (() => {
   // VERIFY against providers.json at build time (npm run typecheck + a loader TODO);
   // values below are the sourced list prices per token, x1M when reading.
   const mirror: Record<Tier, ProviderPrices> = {
-    strong: { input: 0.000000697, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
-    cheap: { input: 0.00000012, cachedRead: 0.00000012, cacheWritePremium: 1.0, cacheLifetimeMin: 5 }, // qwen publishes no cached-read discount via OpenRouter: cached priced as fresh input
+    strong: { input: 0.000000697, output: 0.0000014, cachedRead: 0.000000689, cacheWritePremium: 1.0, cacheLifetimeMin: 5 },
+    cheap: { input: 0.00000012, output: 0.0000005, cachedRead: 0.00000012, cacheWritePremium: 1.0, cacheLifetimeMin: 5 }, // qwen publishes no cached-read discount via OpenRouter: cached priced as fresh input
   };
   const path = process.env.ROUTED_PRICES_FILE;
   if (!path) return mirror;
@@ -71,6 +96,8 @@ interface RoutedState {
   routingOn: boolean;
   lastRecords: DecisionRecord[];
   pendingActual: DecisionRecord | null;
+  lastEditPath: string | null;                 // for the same-region edit signal
+  usage: Record<Tier, { input: number; cached: number; output: number; calls: number }>; // receipt totals
 }
 
 // Tuned thresholds ride the environment (set in the Best/tuning job configs);
@@ -96,6 +123,8 @@ export default function routed(pi: any): void {
     signals: { failedCommandsInARow: 0, failingTests: false, sameRegionEdits: 0, turnsWithoutProgress: 0, cleanTurnsAtHighTier: 0 },
     calls: 0, prefixTokens: 0, lastCallAtMs: Date.now(), compactedAtMs: 0,
     sensitiveTouched: false, cleanTurns: 0, routingOn: true, lastRecords: [], pendingActual: null,
+    lastEditPath: null,
+    usage: { strong: { input: 0, cached: 0, output: 0, calls: 0 }, cheap: { input: 0, cached: 0, output: 0, calls: 0 } },
   };
   const fs = traceWriter(TRACE_PATH);
   const currentTier = (ctx: any): Tier => (ctx?.model?.id?.includes("qwen3-30b") ? "cheap" : "strong");
@@ -111,11 +140,36 @@ export default function routed(pi: any): void {
       state.signals.failedCommandsInARow = 0;
       state.signals.failingTests = false;
     }
+    // Same-region edit signal (POLICY.md: "the same region edited three times
+    // without progress"): consecutive edits to the same file count up; any
+    // successful non-edit command (progress) or a different file resets them.
+    const path = event.args?.path ?? event.args?.edits?.[0]?.path;
+    if (event.toolName === "edit" && typeof path === "string") {
+      state.signals.sameRegionEdits = path === state.lastEditPath ? state.signals.sameRegionEdits + 1 : 1;
+      state.lastEditPath = path;
+    } else if (!event.isError && event.toolName !== "edit") {
+      state.signals.sameRegionEdits = 0;
+      state.lastEditPath = null;
+    }
   });
 
   pi.on("session_compact", () => {
     // A compaction is the cache reset it is.
     state.compactedAtMs = Date.now();
+  });
+
+  // End-of-task receipt (POLICY.md "what the engineer sees"): written when the
+  // agent settles — model mix, spend, cache hit rate, and the pinned-strong
+  // counterfactual, labelled an estimate. Best-effort, like every trace write.
+  pi.on("agent_settled", () => {
+    try {
+      const receipt = buildReceipt(state.usage, PRICES);
+      receipt.taskId = process.env.HARBOR_TASK_ID ?? "unknown";
+      receipt.calls = state.calls;
+      const fsReceipt = traceWriter(TRACE_PATH.replace("routed-decisions.jsonl", "routed-receipt.json"));
+      fsReceipt(receipt as unknown as DecisionRecord);
+      pi.logs?.info?.(`[routed] receipt: ${JSON.stringify(receipt)}`);
+    } catch { /* a receipt failure must never kill the run */ }
   });
 
   // --- usage capture + the decision loop ----------------------------------------
@@ -133,11 +187,29 @@ export default function routed(pi: any): void {
     state.prefixTokens = Math.max(state.prefixTokens + u.output, u.input + u.output);
     state.lastCallAtMs = Date.now();
 
+    // Receipt totals: usage accrues to the tier that actually served the call.
+    const servedTier = currentTier(ctx);
+    state.usage[servedTier].input += u.input;
+    state.usage[servedTier].cached += u.cachedRead;
+    state.usage[servedTier].output += u.output;
+    state.usage[servedTier].calls += 1;
+
     // Fill the previous decision's record with what the provider actually reported.
     if (state.pendingActual) {
       state.pendingActual.actualUsage = u;
       fs(state.pendingActual);
       state.pendingActual = null;
+    }
+
+    // Cost ceiling (POLICY.md): alerts and stops escalation. Zero (default)
+    // means unset; spend is priced from the same sheet the estimator uses.
+    const spent =
+      state.usage.strong.input * PRICES.strong.input + state.usage.strong.cached * PRICES.strong.cachedRead +
+      state.usage.strong.output * PRICES.strong.output + state.usage.cheap.input * PRICES.cheap.input +
+      state.usage.cheap.cached * PRICES.cheap.cachedRead + state.usage.cheap.output * PRICES.cheap.output;
+    if (COST_CEILING_USD > 0 && spent > COST_CEILING_USD && state.routingOn) {
+      state.routingOn = false;
+      ctx?.ui?.notify?.(`[routed] cost ceiling ${COST_CEILING_USD} USD exceeded (~${spent.toFixed(4)}): routing off, pinned`, "error");
     }
 
     const signals = { ...state.signals };

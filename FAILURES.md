@@ -51,6 +51,23 @@ so an ERRORED run can leak credentials — GitHub push protection caught an Open
 the nesquena A-trial logs BEFORE it reached the remote; all job artifacts are now scrubbed
 (replaced with `sk-or-REDACTED`) before any push, and the key is to be rotated.
 
+## Predicted failures — scored (PREDICTIONS.md vs what happened)
+
+Each probability was written on 8 December, before the plugin existed; each outcome is
+scored by the check pre-committed in PREDICTIONS.md (that file is frozen — this section
+does not edit it).
+
+| prediction | p | outcome (per the pre-committed check) | (p−o)² |
+|---|---|---|---|
+| warm-session-switch | 0.65 | **occurred** — verify-best2 switch #1: the switched call's actual cost ($0.001264) exceeded the logged stay estimate ($0.001012); also #6, #10, and tuning-best2 #5 | 0.1225 |
+| mislabelled-easy-ticket | 0.45 | did not occur — the text-reading engine (jev) never ran in any reported or follow-up configuration, so the failure mode had no surface (KNOWN_GAPS #1) | 0.2025 |
+| switch-loses-thinking-blocks | 0.75 | did not occur by the pre-committed check — tier segments after switches do not rise (verify-best2: 1,5,1,3,1,1; tuning-best2: 2,3,3,1) and no run failed checks it had been passing | 0.5625 |
+
+**Brier score = (0.1225 + 0.2025 + 0.5625) / 3 = 0.2958** (lower is better; 0.25 ≈ always
+guessing 50%). The spread was honest (0.45–0.75, none equal); the miss shape: we were right
+that our pricer would be wrong once, and too sure mid-session switching would hurt more
+than it did.
+
 ## What the failures bought us
 
 The B-side war produced the pool's real history (prices/providers.json `poolHistory`),

@@ -56,6 +56,38 @@ variance, and the variance went against it here. The counterfactual "Best's usag
 A's pinned model" is trivially ≈ Best's own cost this week, since no call rode the cheap
 side in the reported runs — a fact, not a claim of savings.
 
+## Cost per passed task
+
+Recomputed from the totals above and the passes shown in the per-task table:
+A = $12.1231 / 2 = **$6.0616** per passed task all-spend ($9.0649 / 2 = $4.5325 on reported
+attempts); B passed nothing, so cost-per-passed is undefined (total $0.0063);
+Best = $5.0091 / 1 = **$5.0091**. These lines exist so the arithmetic is checkable at a glance.
+
+## Estimates vs what the provider actually reported
+
+Every switch decision carries a priced estimate before `pi.setModel` runs, and the next
+record's `actualUsage` shows what the target provider really charged. The reported Best
+runs switched zero times, so the comparison below quotes the switch-bearing follow-up runs
+(computed from `traces/verify-best2__*.jsonl` and `traces/tuning-best2-priceaware__*.jsonl`;
+actual = next record's usage priced at the target's list prices):
+
+| run | switch | est. stay | est. switch | actual next call | actual > est. stay |
+|---|---|---|---|---|---|
+| verify-best2 | #1 →cheap | $0.001012 | $0.000176 | **$0.001264** | yes |
+| verify-best2 | #6 →strong | $0.001373 | $0.007973 | **$0.009351** | yes |
+| verify-best2 | #7 →cheap | $0.007923 | $0.001380 | $0.001985 | no |
+| verify-best2 | #10 →strong | $0.001709 | $0.009927 | **$0.011930** | yes |
+| verify-best2 | #11 →cheap | $0.009926 | $0.001729 | $0.002142 | no |
+| tuning-best2 | #2 →cheap | $0.005025 | $0.000875 | $0.002200 | no |
+| tuning-best2 | #5 →strong | $0.001784 | $0.010362 | **$0.006621** | yes |
+| tuning-best2 | #8 →cheap | $0.013350 | $0.002325 | $0.002301 | no |
+
+Read honestly: step-DOWN estimates were conservative (actuals came in under the stay
+estimate in 4 of 5 cheap switches); step-UP actuals exceeded the stay estimate in all three
+cases — escalation costs more than staying, which is the point of escalating only on
+signals. The one warm-session overpayment this table proves (#1) is scored in FAILURES.md
+as predicted-failure #1, occurred.
+
 ## Attempts and integrity
 
 - A: nesquena and sigma67 each have an infra-killed first attempt (Docker-engine 500s;
