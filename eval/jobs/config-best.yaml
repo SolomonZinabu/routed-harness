@@ -15,8 +15,8 @@ agents:
     model_api_format: openai_chat_completions
     env:
       ROUTED_ENGINE: rules
-      ROUTED_STRONG_MODEL: z-ai/glm-5.3
-      ROUTED_CHEAP_MODEL: google/gemini-2.5-flash-lite
+      ROUTED_STRONG_MODEL: harbor-endpoint/glm-5.3
+      ROUTED_CHEAP_MODEL: routed-cheap/gemini-2.5-flash-lite
       # TODO (tomorrow): RoutedPi writes a custom models.json carrying BOTH pool
       # entries (strong via ZAI_API_KEY, cheap via GEMINI_API_KEY) so pi.setModel
       # can switch inside one session; GEMINI_API_KEY passes through env.

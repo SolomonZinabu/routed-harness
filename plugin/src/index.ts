@@ -17,8 +17,8 @@ import { priceNextCall, type ProviderPrices, type SwitchEstimate } from "./estim
 import { activeSignals, type SignalState } from "./signals.ts";
 import { writeRecord, type DecisionRecord } from "./traces.ts";
 
-const STRONG_ID = process.env.ROUTED_STRONG_MODEL ?? "z-ai/glm-5.3";
-const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "google/gemini-2.5-flash-lite";
+const STRONG_ID = process.env.ROUTED_STRONG_MODEL ?? "harbor-endpoint/glm-5.3";
+const CHEAP_ID = process.env.ROUTED_CHEAP_MODEL ?? "routed-cheap/gemini-2.5-flash-lite";
 const TRACE_PATH = process.env.ROUTED_TRACES ?? "/tmp/routed-harness/traces/decisions.jsonl";
 const DECISIONS_SHOWN = 5;
 

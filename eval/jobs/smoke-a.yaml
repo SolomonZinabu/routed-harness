@@ -1,0 +1,12 @@
+schema_version: 1
+n_samples: 1
+tasks:
+  - path: datasets/swe-rebench-07-2026/HKUDS__nanobot-4048
+environment:
+  type: docker
+agents:
+  - name: pi
+    model_name: glm-5.3
+    base_url: https://api.z.ai/api/paas/v4
+    model_api_key_name: ZAI_API_KEY
+    model_api_format: openai_chat_completions

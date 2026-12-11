@@ -56,7 +56,52 @@ def routed_env() -> dict[str, str]:
 
 
 class RoutedPi(Pi):
-    """Pi with the router mounted: the virtual model `routed/auto`."""
+    """Pi with the router mounted: both pool models reachable in one session.
+
+    The agent's model (config-best.yaml) is the STRONG side; the CHEAP side is
+    added as a second custom provider so the extension's pi.setModel can switch
+    mid-session. The cheap key rides the same env the primary key uses
+    (resolve_model_connection_config -> access.env -> the pi process).
+    """
+
+    CHEAP_PROVIDER_KEY = "routed-cheap"          # namespace inside Pi's models.json
+    STRONG_PROVIDER_KEY = "harbor-endpoint"      # harbor's custom-provider namespace
+
+    @classmethod
+    def _cheap_pool(cls) -> dict[str, str]:
+        """Cheap-side endpoints from the environment (mirrors config-best.yaml)."""
+        import os
+        return {
+            "id": os.environ.get("ROUTED_CHEAP_MODEL_ID", "gemini-2.5-flash-lite"),
+            "base_url": os.environ.get("ROUTED_CHEAP_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
+            "api_key_env": os.environ.get("ROUTED_CHEAP_KEY_ENV", "GEMINI_API_KEY"),
+        }
+
+    @classmethod
+    def resolve_model_connection_config(cls, model_name, resolve_env, **options):
+        conn = super().resolve_model_connection_config(model_name, resolve_env, **options)
+        cheap = cls._cheap_pool()
+        extra_env = {}
+        value = (resolve_env or {}).get(cheap["api_key_env"]) or os.environ.get(cheap["api_key_env"])
+        if value:
+            # resolve_env entries are (source, value) pairs; pass the raw value through.
+            extra_env[cheap["api_key_env"]] = value[1] if isinstance(value, tuple) else value
+        if getattr(conn, "env", None) is not None:
+            conn.env = {**dict(conn.env), **extra_env}
+        return conn
+
+    def _build_custom_models_json(self, access, model_id):
+        base = super()._build_custom_models_json(access, model_id)
+        if base is None:
+            return base
+        cheap = self._cheap_pool()
+        base["providers"][self.CHEAP_PROVIDER_KEY] = {
+            "baseUrl": cheap["base_url"],
+            "apiKey": f"${cheap['api_key_env']}",
+            "api": "openai-completions",
+            "models": [{"id": cheap["id"]}],
+        }
+        return base
 
     def build_cli_flags(self) -> str:
         flags = f"{super().build_cli_flags()} --extension {shlex.quote(EXTENSION.as_posix())}".strip()

@@ -32,3 +32,6 @@ plugin/node_modules/
 __pycache__/
 *.pyc
 eval/uv.lock
+
+# Downloaded benchmark tasks (not our content)
+datasets/
