@@ -44,7 +44,7 @@ single-sample rewards on five tasks say little about variance.
 `eval/oracle_check.py --claims`), `PREDICTIONS.md` (committed before any held-out run —
 the git history shows it).
 
-## Post-submission experiments (11 Dec night, after the reported runs were frozen)
+## Follow-up experiments (11 Dec night, after the reported runs were frozen, added before this link was filed)
 
 Two additions, clearly outside the reported results:
 
