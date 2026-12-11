@@ -1,0 +1,51 @@
+# FAILURES — what broke, what it cost, what it taught
+
+Every failure below is reproduced or evidenced in the committed artifacts (`jobs/…`).
+None of these numbers are reconstructed from memory; each row cites its run.
+
+## The smoke war (one tuning task, HKUDS__nanobot-4048)
+
+| run | symptom | root cause | fix |
+|---|---|---|---|
+| smoke v1 | `NonZeroAgentExitCodeError` in agent setup | harbor 0.28.0's nvm snippet forces `NVM_DIR="$HOME/.nvm"` after the image's installer honored a different location; nvm lands where the snippet won't source it | `RoutedPi.install()` installs nvm where harbor's own snippets look (`$HOME/.nvm`) |
+| smoke-a5 | same, after our install rewrite | my quoting bug: dropped the `.` (source) before `"$NVM_DIR/nvm.sh"` | fixed the one-liner |
+| smoke-a6 | nvm installer aborts: "You have $NVM_DIR set to '/root/.nvm', but that directory does not exist" | install.sh refuses when NVM_DIR is set but missing | `mkdir -p "$NVM_DIR"` before curl |
+| smoke-a6/b* | installed `pi-coding-agent@latest` (1.9.1), not the pinned 1.6.1 | a top-level `version:` in the job yaml is silently dropped by harbor's AgentConfig; the pin must ride `kwargs:` | `kwargs: {version: "1.6.1"}` in every config |
+| smoke-b1 | `AgentSetupTimeoutError` at 360 s | harbor's default setup timeout is too tight for a network install (nvm + Node 22 + Pi) when the registry is slow | `DEFAULT_SETUP_TIMEOUT_SEC = 900` in RoutedPi |
+| smoke-b2 | 400 `Unknown name "store": Cannot find field` (Google) | Pi sends OpenAI's `store` field by auto-detected "OpenAI semantics"; Google's compat layer rejects unknown fields | per-model `compat.supportsStore: false` in the generated models.json (Pi's documented escape hatch) |
+| smoke-b3 | 404 `model … no longer available to new users` | Google's direct endpoint refuses gemini-2.5-flash-lite for NEW API keys | moved the cheap side to OpenRouter transport (same prices — they were sourced there) |
+| smoke-b4/b5 | `Provider returned an empty response` ×3 auto-retries, reward 0 in ~2.5 min | OpenRouter's Google-AI-Studio upstreams intermittently return empty finishes on large agent payloads; reproduced from the HOST by replaying b4's exact request 5× (1 empty, 1 finish=error); pinned routing (ignore-flex / priority-only) did not help | **pool switch**: cheap side → `qwen/qwen3-30b-a3b` (clean 5/5 on the same payload, ratio 5.81× preserved) |
+| smoke-b6 | nvm install dies: git clone `GnuTLS recv error` | transient in-container TLS flakiness on the clone path | `METHOD=script` (tarball via curl, no git) |
+
+## The router itself
+
+**tuning-best1 (nanobot-4129)** — the engine advised `cheap` 33 times; the warm-cache
+floor deferred all 33. Not a bug: with no cached-read discount on either side, switching
+on a warm cache is exactly the 3,000-vs-15,000 trade the brief's anchor describes. The
+policy is faithful; switches are only economically reachable at cold-cache moments
+(after compaction or a long stall). Consequence: reported Best runs mostly hold tier;
+the switch mechanism is proven separately (verify-best, below).
+
+**verify-best1 (nanobot-4274, cache treated as cold)** — 74 switch decisions recorded,
+estimates priced, and **zero actual model changes**: `pi.setModel()` takes a model
+OBJECT from `ctx.modelRegistry`, is awaited, and returns `false` on failure rather than
+throwing. We passed the qualified id string and ignored the return — a silent no-op,
+74 times, invisible in the decision records (they showed clean "engine advice accepted"
+rules). Fixed (commit `6bcd87c`): resolve via `ctx.modelRegistry.find(provider, id)`,
+await, and record a failure note in the decision rule. verify-best2 re-runs the proof.
+
+Also: the cache-warm check used a hardcoded 5-minute placeholder TTL while providers
+publish none (providers.json `cacheLifetimeNote`); it is now env-overridable
+(`ROUTED_CACHE_TTL_MIN`) so the reported runs can carry the measured value.
+
+**verify-best1 verifier** — the run's agent phase completed but the verifier died to
+`unable to upgrade to tcp, received 502` (Docker exec stream hiccup). Infra transient;
+the decision records survived via the /logs bind mount.
+
+## What the failures bought us
+
+The B-side war produced the pool's real history (prices/providers.json `poolHistory`),
+the guarded install, and the diagnosis method that found the OpenRouter flakiness:
+capture the client's exact request (local logging proxy), replay it byte-exact against
+the provider, change one variable at a time, and read the client's own classification
+of the failure string in its source.

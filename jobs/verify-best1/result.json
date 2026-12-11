@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "id": "21097b03-f6c4-4288-bc68-12535cfcb606",
+    "started_at": "2026-12-11T15:31:29.496682",
+    "updated_at": "2026-12-11T16:10:06.392152",
+    "finished_at": "2026-12-11T16:10:06.392152",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__glm-5.3__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "RuntimeError": [
+                        "HKUDS__nanobot-4274__UCh3Nu6"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 5251686,
+        "n_cache_tokens": 5083648,
+        "n_output_tokens": 36184,
+        "cost_usd": null
+    }
+}

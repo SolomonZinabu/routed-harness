@@ -1,0 +1,56 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "HKUDS__nanobot-4274",
+        "type": "local",
+        "digest": "sha256:08401f2eb8cdd114365e9edd4a9ef6385bbf09b6be62feefc8621dbfd837d9dd",
+        "path": "datasets\\swe-rebench-07-2026\\HKUDS__nanobot-4274"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "import_path": "routed_pi:RoutedPi",
+        "model_name": "glm-5.3",
+        "base_url": "https://api.z.ai/api/paas/v4",
+        "model_api_key_name": "ZAI_API_KEY",
+        "model_api_format": "openai_chat_completions",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "version": "1.6.1"
+        },
+        "env": {
+            "ROUTED_MOUNT": "1",
+            "ROUTED_ENGINE": "rules",
+            "ROUTED_STRONG_MODEL": "harbor-endpoint/glm-5.3",
+            "ROUTED_CHEAP_MODEL": "routed-cheap/qwen/qwen3-30b-a3b",
+            "ROUTED_STEPUP_FAILED": "1",
+            "ROUTED_STEPUP_EDITS": "3",
+            "ROUTED_STEPDOWN_CLEAN": "1",
+            "ROUTED_CACHE_TTL_MIN": "0"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "record": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "shared"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}
