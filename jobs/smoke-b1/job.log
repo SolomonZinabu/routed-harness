@@ -1,0 +1,7 @@
+Inference credentials: 1 mappings across 1 trials
+pi / vertex_ai (1 trials): GEMINI_API_KEY → OPENAI_API_KEY; base URL=https://generativelanguage.googleapis.com/v1beta/openai (configured/default); API format=openai_chat_completions (cli_flag_override)
+Skipping image OS validation for hb__af3e4cca5b3b2292a3e4dcbf10564c2b: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Trial HKUDS__nanobot-4048__pecNTq5 failed: Agent setup timed out after 360.0 seconds
+Collecting main service artifacts
+Not retrying trial because the maximum number of retries has been reached

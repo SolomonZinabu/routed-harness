@@ -1,0 +1,556 @@
+Updated 2 paths from e4a820d3
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /nanobot
+configfile: pyproject.toml
+plugins: asyncio-1.4.0, anyio-4.14.1, cov-6.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 49 items
+
+tests/agent/test_runner_errors.py::test_runner_returns_structured_tool_error PASSED [  2%]
+tests/agent/test_runner_errors.py::test_llm_error_not_appended_to_session_messages PASSED [  4%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_error_surfaces_clear_message FAILED [  6%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_status_only_402 FAILED [  8%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_error_type_insufficient_quota FAILED [ 10%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_error_code_payment_required FAILED [ 12%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_text_only_quota_exceeded FAILED [ 14%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_session_stores_placeholder PASSED [ 16%]
+tests/agent/test_runner_errors.py::test_llm_arrearage_with_custom_error_message FAILED [ 18%]
+tests/agent/test_runner_errors.py::test_llm_non_billing_error_honors_custom_error_message PASSED [ 20%]
+tests/agent/test_runner_errors.py::test_llm_non_billing_error_uses_default_message PASSED [ 22%]
+tests/agent/test_runner_errors.py::test_llm_plain_rate_limit_not_billing_warning PASSED [ 24%]
+tests/agent/test_runner_errors.py::test_runner_tool_error_sets_final_content PASSED [ 26%]
+tests/agent/test_runner_errors.py::test_runner_tool_error_preserves_tool_results_in_messages PASSED [ 28%]
+tests/providers/test_provider_error_metadata.py::test_openai_handle_error_extracts_structured_metadata PASSED [ 30%]
+tests/providers/test_provider_error_metadata.py::test_openai_handle_error_marks_timeout_kind PASSED [ 32%]
+tests/providers/test_provider_error_metadata.py::test_anthropic_handle_error_extracts_structured_metadata PASSED [ 34%]
+tests/providers/test_provider_error_metadata.py::test_anthropic_handle_error_marks_connection_kind PASSED [ 36%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[insufficient_quota] SKIPPED [ 38%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[quota_exceeded] SKIPPED [ 40%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[quota_exhausted] SKIPPED [ 42%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[billing_hard_limit_reached] SKIPPED [ 44%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[insufficient_balance] SKIPPED [ 46%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[credit_balance_too_low] SKIPPED [ 48%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[billing_not_active] SKIPPED [ 51%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_type_billing_token[payment_required] SKIPPED [ 53%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[insufficient_quota] SKIPPED [ 55%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[quota_exceeded] SKIPPED [ 57%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[quota_exhausted] SKIPPED [ 59%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[billing_hard_limit_reached] SKIPPED [ 61%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[insufficient_balance] SKIPPED [ 63%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[credit_balance_too_low] SKIPPED [ 65%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[billing_not_active] SKIPPED [ 67%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_error_code_billing_token[payment_required] SKIPPED [ 69%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_http_402 SKIPPED [ 71%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_http_402_with_content SKIPPED [ 73%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_text_marker_quota_exceeded SKIPPED [ 75%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_text_marker_insufficient_balance SKIPPED [ 77%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_text_marker_payment_required SKIPPED [ 79%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_token_normalization_uppercase SKIPPED [ 81%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_token_normalization_mixed_case SKIPPED [ 83%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_plain_rate_limit_not_arrearage SKIPPED [ 85%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_500_not_arrearage SKIPPED [ 87%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_502_not_arrearage SKIPPED [ 89%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_timeout_not_arrearage SKIPPED [ 91%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_connection_error_not_arrearage SKIPPED [ 93%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_generic_error_not_arrearage SKIPPED [ 95%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_successful_response_not_arrearage SKIPPED [ 97%]
+tests/providers/test_provider_error_metadata.py::TestArrearageClassification::test_quota_word_in_normal_text_not_arrearage SKIPPED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_llm_arrearage_error_surfaces_clear_message ________________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_error_surfaces_clear_message():
+        """Arrearage errors yield a clear user-facing message, not a raw dump (#3006)."""
+        from nanobot.agent.runner import AgentRunSpec, AgentRunner
+    
+        provider = MagicMock(spec=LLMProvider)
+        raw = "HTTP 402 insufficient_quota"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_status_code=402,
+        ))
+        tools = MagicMock()
+        tools.get_definitions.return_value = []
+    
+        runner = AgentRunner(provider)
+        result = await runner.run(AgentRunSpec(
+            initial_messages=[{"role": "user", "content": "hello"}],
+            tools=tools,
+            model="test-model",
+            max_iterations=5,
+            max_tool_result_chars=_MAX_TOOL_RESULT_CHARS,
+        ))
+    
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': '...completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False)
+raw_content = 'HTTP 402 insufficient_quota'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+>       assert result.final_content != raw_content
+E       AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'
+E        +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError
+______________________ test_llm_arrearage_status_only_402 ______________________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_status_only_402():
+        """HTTP 402 with blank content still produces a billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = ""
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content="", finish_reason="error", error_status_code=402,
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='Sorry, I encountered an error calling the AI model.', messages=[{'role': 'user', 'conten...stop_reason='error', error='Sorry, I encountered an error calling the AI model.', tool_events=[], had_injections=False)
+raw_content = ''
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+        assert result.final_content != raw_content
+        # Must contain billing/quota/arrears concept
+        lower = result.final_content.lower()
+>       assert any(
+            kw in lower
+            for kw in ("quota", "billing", "arrear", "balance", "credit", "payment")
+        ), f"Final content should mention billing/quota: {result.final_content!r}"
+E       AssertionError: Final content should mention billing/quota: 'Sorry, I encountered an error calling the AI model.'
+E       assert False
+E        +  where False = any(<generator object _assert_arrearage_result.<locals>.<genexpr> at 0x7923d597a4d0>)
+
+tests/agent/test_runner_errors.py:101: AssertionError
+_______________ test_llm_arrearage_error_type_insufficient_quota _______________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_error_type_insufficient_quota():
+        """Metadata-only error_type='insufficient_quota' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "quota error"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_type="insufficient_quota",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='quota error', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'con...pt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='quota error', tool_events=[], had_injections=False)
+raw_content = 'quota error'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+>       assert result.final_content != raw_content
+E       AssertionError: assert 'quota error' != 'quota error'
+E        +  where 'quota error' = AgentRunResult(final_content='quota error', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='quota error', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError
+________________ test_llm_arrearage_error_code_payment_required ________________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_error_code_payment_required():
+        """Metadata-only error_code='payment_required' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "payment needed"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_code="payment_required",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='payment needed', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', '...tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='payment needed', tool_events=[], had_injections=False)
+raw_content = 'payment needed'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+>       assert result.final_content != raw_content
+E       AssertionError: assert 'payment needed' != 'payment needed'
+E        +  where 'payment needed' = AgentRunResult(final_content='payment needed', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='payment needed', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError
+_________________ test_llm_arrearage_text_only_quota_exceeded __________________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_text_only_quota_exceeded():
+        """Text-only 'exceeded your current quota' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "You exceeded your current quota, please try again later."
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='You exceeded your current quota, please try again later.', messages=[{'role': 'user', 'c...reason='error', error='You exceeded your current quota, please try again later.', tool_events=[], had_injections=False)
+raw_content = 'You exceeded your current quota, please try again later.'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+>       assert result.final_content != raw_content
+E       AssertionError: assert 'You exceeded your current quota, please try again later.' != 'You exceeded your current quota, please try again later.'
+E        +  where 'You exceeded your current quota, please try again later.' = AgentRunResult(final_content='You exceeded your current quota, please try again later.', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='You exceeded your current quota, please try again later.', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError
+_________________ test_llm_arrearage_with_custom_error_message _________________
+
+    @pytest.mark.asyncio
+    async def test_llm_arrearage_with_custom_error_message():
+        """Billing failures still yield a billing-specific warning even when
+        AgentRunSpec.error_message is configured."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "HTTP 402 insufficient_quota"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_status_code=402,
+        ))
+        runner, spec = _make_runner_and_spec(provider, error_message="Custom error")
+        result = await runner.run(spec)
+    
+        # Billing warning should override custom error_message
+>       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': '...completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False)
+raw_content = 'HTTP 402 insufficient_quota'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) > 0
+        # Must not be the raw provider payload
+>       assert result.final_content != raw_content
+E       AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'
+E        +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError
+-------------- generated xml file: /tmp/rebench-test-results.xml ---------------
+=========================== short test summary info ============================
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_error_surfaces_clear_message
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_status_only_402
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_error_type_insufficient_quota
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_error_code_payment_required
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_text_only_quota_exceeded
+FAILED tests/agent/test_runner_errors.py::test_llm_arrearage_with_custom_error_message
+=================== 6 failed, 12 passed, 31 skipped in 0.25s ===================
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="31" tests="49" time="0.245" timestamp="2026-12-11T08:38:42.038106+00:00" hostname="b76fa99dcec2"><testcase classname="tests.agent.test_runner_errors" name="test_runner_returns_structured_tool_error" time="0.005" /><testcase classname="tests.agent.test_runner_errors" name="test_llm_error_not_appended_to_session_messages" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_error_surfaces_clear_message" time="0.002"><failure message="AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'&#10; +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content">@pytest.mark.asyncio
+    async def test_llm_arrearage_error_surfaces_clear_message():
+        """Arrearage errors yield a clear user-facing message, not a raw dump (#3006)."""
+        from nanobot.agent.runner import AgentRunSpec, AgentRunner
+    
+        provider = MagicMock(spec=LLMProvider)
+        raw = "HTTP 402 insufficient_quota"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_status_code=402,
+        ))
+        tools = MagicMock()
+        tools.get_definitions.return_value = []
+    
+        runner = AgentRunner(provider)
+        result = await runner.run(AgentRunSpec(
+            initial_messages=[{"role": "user", "content": "hello"}],
+            tools=tools,
+            model="test-model",
+            max_iterations=5,
+            max_tool_result_chars=_MAX_TOOL_RESULT_CHARS,
+        ))
+    
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': '...completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False)
+raw_content = 'HTTP 402 insufficient_quota'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+&gt;       assert result.final_content != raw_content
+E       AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'
+E        +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_status_only_402" time="0.002"><failure message="AssertionError: Final content should mention billing/quota: 'Sorry, I encountered an error calling the AI model.'&#10;assert False&#10; +  where False = any(&lt;generator object _assert_arrearage_result.&lt;locals&gt;.&lt;genexpr&gt; at 0x7923d597a4d0&gt;)">@pytest.mark.asyncio
+    async def test_llm_arrearage_status_only_402():
+        """HTTP 402 with blank content still produces a billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = ""
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content="", finish_reason="error", error_status_code=402,
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='Sorry, I encountered an error calling the AI model.', messages=[{'role': 'user', 'conten...stop_reason='error', error='Sorry, I encountered an error calling the AI model.', tool_events=[], had_injections=False)
+raw_content = ''
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+        assert result.final_content != raw_content
+        # Must contain billing/quota/arrears concept
+        lower = result.final_content.lower()
+&gt;       assert any(
+            kw in lower
+            for kw in ("quota", "billing", "arrear", "balance", "credit", "payment")
+        ), f"Final content should mention billing/quota: {result.final_content!r}"
+E       AssertionError: Final content should mention billing/quota: 'Sorry, I encountered an error calling the AI model.'
+E       assert False
+E        +  where False = any(&lt;generator object _assert_arrearage_result.&lt;locals&gt;.&lt;genexpr&gt; at 0x7923d597a4d0&gt;)
+
+tests/agent/test_runner_errors.py:101: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_error_type_insufficient_quota" time="0.002"><failure message="AssertionError: assert 'quota error' != 'quota error'&#10; +  where 'quota error' = AgentRunResult(final_content='quota error', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='quota error', tool_events=[], had_injections=False).final_content">@pytest.mark.asyncio
+    async def test_llm_arrearage_error_type_insufficient_quota():
+        """Metadata-only error_type='insufficient_quota' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "quota error"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_type="insufficient_quota",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='quota error', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'con...pt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='quota error', tool_events=[], had_injections=False)
+raw_content = 'quota error'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+&gt;       assert result.final_content != raw_content
+E       AssertionError: assert 'quota error' != 'quota error'
+E        +  where 'quota error' = AgentRunResult(final_content='quota error', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='quota error', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_error_code_payment_required" time="0.002"><failure message="AssertionError: assert 'payment needed' != 'payment needed'&#10; +  where 'payment needed' = AgentRunResult(final_content='payment needed', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='payment needed', tool_events=[], had_injections=False).final_content">@pytest.mark.asyncio
+    async def test_llm_arrearage_error_code_payment_required():
+        """Metadata-only error_code='payment_required' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "payment needed"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_code="payment_required",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='payment needed', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', '...tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='payment needed', tool_events=[], had_injections=False)
+raw_content = 'payment needed'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+&gt;       assert result.final_content != raw_content
+E       AssertionError: assert 'payment needed' != 'payment needed'
+E        +  where 'payment needed' = AgentRunResult(final_content='payment needed', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='payment needed', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_text_only_quota_exceeded" time="0.002"><failure message="AssertionError: assert 'You exceeded your current quota, please try again later.' != 'You exceeded your current quota, please try again later.'&#10; +  where 'You exceeded your current quota, please try again later.' = AgentRunResult(final_content='You exceeded your current quota, please try again later.', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='You exceeded your current quota, please try again later.', tool_events=[], had_injections=False).final_content">@pytest.mark.asyncio
+    async def test_llm_arrearage_text_only_quota_exceeded():
+        """Text-only 'exceeded your current quota' triggers billing warning."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "You exceeded your current quota, please try again later."
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error",
+        ))
+        runner, spec = _make_runner_and_spec(provider)
+        result = await runner.run(spec)
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='You exceeded your current quota, please try again later.', messages=[{'role': 'user', 'c...reason='error', error='You exceeded your current quota, please try again later.', tool_events=[], had_injections=False)
+raw_content = 'You exceeded your current quota, please try again later.'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+&gt;       assert result.final_content != raw_content
+E       AssertionError: assert 'You exceeded your current quota, please try again later.' != 'You exceeded your current quota, please try again later.'
+E        +  where 'You exceeded your current quota, please try again later.' = AgentRunResult(final_content='You exceeded your current quota, please try again later.', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='You exceeded your current quota, please try again later.', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_session_stores_placeholder" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_llm_arrearage_with_custom_error_message" time="0.002"><failure message="AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'&#10; +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content">@pytest.mark.asyncio
+    async def test_llm_arrearage_with_custom_error_message():
+        """Billing failures still yield a billing-specific warning even when
+        AgentRunSpec.error_message is configured."""
+        provider = MagicMock(spec=LLMProvider)
+        raw = "HTTP 402 insufficient_quota"
+        provider.chat_with_retry = AsyncMock(return_value=LLMResponse(
+            content=raw, finish_reason="error", error_status_code=402,
+        ))
+        runner, spec = _make_runner_and_spec(provider, error_message="Custom error")
+        result = await runner.run(spec)
+    
+        # Billing warning should override custom error_message
+&gt;       _assert_arrearage_result(result, raw)
+
+tests/agent/test_runner_errors.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': '...completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False)
+raw_content = 'HTTP 402 insufficient_quota'
+
+    def _assert_arrearage_result(result, raw_content: str):
+        """Black-box assertions for an arrearage error result.
+    
+        The final message must be:
+        - Non-empty
+        - Different from the raw provider dump
+        - Contain billing/quota/arrears terminology
+        - Contain an actionable remedy (top up / billing / key)
+        """
+        assert result.stop_reason == "error"
+        assert result.final_content is not None
+        assert len(result.final_content) &gt; 0
+        # Must not be the raw provider payload
+&gt;       assert result.final_content != raw_content
+E       AssertionError: assert 'HTTP 402 insufficient_quota' != 'HTTP 402 insufficient_quota'
+E        +  where 'HTTP 402 insufficient_quota' = AgentRunResult(final_content='HTTP 402 insufficient_quota', messages=[{'role': 'user', 'content': 'hello'}, {'role': 'assistant', 'content': '[Assistant reply unavailable due to model error.]'}], tools_used=[], usage={'prompt_tokens': 0, 'completion_tokens': 0}, stop_reason='error', error='HTTP 402 insufficient_quota', tool_events=[], had_injections=False).final_content
+
+tests/agent/test_runner_errors.py:98: AssertionError</failure></testcase><testcase classname="tests.agent.test_runner_errors" name="test_llm_non_billing_error_honors_custom_error_message" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_llm_non_billing_error_uses_default_message" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_llm_plain_rate_limit_not_billing_warning" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_runner_tool_error_sets_final_content" time="0.002" /><testcase classname="tests.agent.test_runner_errors" name="test_runner_tool_error_preserves_tool_results_in_messages" time="0.002" /><testcase classname="tests.providers.test_provider_error_metadata" name="test_openai_handle_error_extracts_structured_metadata" time="0.000" /><testcase classname="tests.providers.test_provider_error_metadata" name="test_openai_handle_error_marks_timeout_kind" time="0.001" /><testcase classname="tests.providers.test_provider_error_metadata" name="test_anthropic_handle_error_extracts_structured_metadata" time="0.001" /><testcase classname="tests.providers.test_provider_error_metadata" name="test_anthropic_handle_error_marks_connection_kind" time="0.000" /><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[insufficient_quota]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[quota_exceeded]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[quota_exhausted]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[billing_hard_limit_reached]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[insufficient_balance]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[credit_balance_too_low]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[billing_not_active]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_type_billing_token[payment_required]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:112: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[insufficient_quota]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[quota_exceeded]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[quota_exhausted]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[billing_hard_limit_reached]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[insufficient_balance]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[credit_balance_too_low]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[billing_not_active]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_error_code_billing_token[payment_required]" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:118: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_http_402" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:124: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_http_402_with_content" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:129: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_text_marker_quota_exceeded" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:136: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_text_marker_insufficient_balance" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:144: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_text_marker_payment_required" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:151: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_token_normalization_uppercase" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:158: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_token_normalization_mixed_case" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:165: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_plain_rate_limit_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:173: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_500_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:183: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_502_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:190: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_timeout_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:197: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_connection_error_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:204: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_generic_error_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:211: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_successful_response_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:216: is_arrearage_response not implemented yet</skipped></testcase><testcase classname="tests.providers.test_provider_error_metadata.TestArrearageClassification" name="test_quota_word_in_normal_text_not_arrearage" time="0.000"><skipped type="pytest.skip" message="is_arrearage_response not implemented yet">/nanobot/tests/providers/test_provider_error_metadata.py:221: is_arrearage_response not implemented yet</skipped></testcase></testsuite></testsuites>Updated 2 paths from e4a820d3
+SWE-rebench parser: parse_log_pytest
+SWE-rebench results:
+FAILED

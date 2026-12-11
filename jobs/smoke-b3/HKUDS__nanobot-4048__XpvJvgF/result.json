@@ -1,0 +1,137 @@
+{
+    "schema_version": 1,
+    "id": "82ab4c0b-6103-45ca-9763-1a5de1db3f28",
+    "task_name": "ibragim-badertdinov/HKUDS__nanobot-4048",
+    "trial_name": "HKUDS__nanobot-4048__XpvJvgF",
+    "trial_uri": "file:///D:/solomon/trp2/week1/jobs/smoke-b3/HKUDS__nanobot-4048__XpvJvgF",
+    "task_id": {
+        "path": "datasets\\swe-rebench-07-2026\\HKUDS__nanobot-4048"
+    },
+    "source": null,
+    "task_checksum": "3198e5f1a224467ed84b0788da7272ae44445260b676b267cb5da9bb342ecd36",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "datasets\\swe-rebench-07-2026\\HKUDS__nanobot-4048",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "HKUDS__nanobot-4048__XpvJvgF",
+        "trials_dir": "jobs\\smoke-b3",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "routed_pi:RoutedPi",
+            "model_name": "gemini-2.5-flash-lite",
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "model_api_key_name": "GEMINI_API_KEY",
+            "model_api_format": "openai_chat_completions",
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.6.1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "0df4dba6-bdff-4ac6-97af-0ee27d9703f1",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.6.1",
+        "model_info": {
+            "name": "gemini-2.5-flash-lite",
+            "provider": "vertex_ai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 0,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 0,
+        "cost_usd": null,
+        "model_usage": {
+            "harbor-endpoint/gemini-2.5-flash-lite": {
+                "n_input_tokens": 0,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 0,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T08:36:48.612187Z",
+    "finished_at": "2026-12-11T08:38:54.134576Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T08:36:48.656761Z",
+        "finished_at": "2026-12-11T08:36:54.128981Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T08:36:54.128981Z",
+        "finished_at": "2026-12-11T08:38:34.585636Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T08:38:34.585636Z",
+        "finished_at": "2026-12-11T08:38:38.759344Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T08:38:39.774854Z",
+        "finished_at": "2026-12-11T08:38:42.770337Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

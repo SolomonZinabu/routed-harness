@@ -1,0 +1,60 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a2643a-209e-7280-bad5-66a7841aed94",
+  "agent": {
+    "name": "pi",
+    "version": "1.6.1",
+    "model_name": "harbor-endpoint/gemini-2.5-flash-lite"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-11T08:31:00.856Z",
+      "source": "user",
+      "message": "no warning when api-key in arrearage\nThere is no response for chat when api-key in arrearage, please give me a warning\n\n## Evaluation contract\n\nTreat HTTP 402, normalized billing/quota tokens such as `insufficient_quota`, `quota_exceeded`, `quota_exhausted`, `billing_hard_limit_reached`, and `payment_required`, and unambiguous billing text such as \u201cexceeded your current quota\u201d, \u201cinsufficient balance\u201d, or \u201cpayment required\u201d as account-arrearage failures. Surface a non-empty billing-specific message that does not expose the raw provider dump and takes precedence over a configured generic error message. A plain HTTP 429 `rate_limit_exceeded`, timeouts, connection failures, HTTP 5xx responses, successful responses, and ordinary text that merely mentions a quota are not arrearage. Persist only the existing model-error placeholder in session history.\n\n## Interface\n\nType: Function\nName: is_arrearage_response\nPath: nanobot/providers/base.py\nInput: cls, response: LLMResponse\nOutput: bool\nDescription: Detects API-key arrearage, quota, or billing errors that won't clear on retry. Returns True for HTTP 402 status, billing semantic tokens (e.g., 'insufficient_quota'), or matching text markers in the response content.",
+      "extra": {
+        "pi_event_id": "56b06215",
+        "pi_parent_id": "b5defae9"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-11T08:31:01.380Z",
+      "source": "agent",
+      "model_name": "harbor-endpoint/gemini-2.5-flash-lite",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0303a91a",
+        "pi_parent_id": "56b06215",
+        "provider": "harbor-endpoint",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 2,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

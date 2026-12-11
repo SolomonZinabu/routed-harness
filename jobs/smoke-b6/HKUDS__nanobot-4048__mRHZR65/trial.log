@@ -1,0 +1,19 @@
+Skipping image OS validation for hb__af3e4cca5b3b2292a3e4dcbf10564c2b: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+Command failed
+Trial HKUDS__nanobot-4048__mRHZR65 failed: Command failed (exit 2): set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.1 && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0 77 16631   77 12879    0     0   4329      0  0:00:03  0:00:02  0:00:01  4330100 16631  100 16631    0     0   5254      0  0:00:03  0:00:03 --:--:--  5256
+=> Downloading nvm from git to '/root/.nvm'
+=> Cloning into '/root/.nvm'...
+error: RPC failed; curl 56 GnuTLS recv error (-9): Error decoding the received TLS packet.
+error: 8197 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+Failed to clone nvm repo. Please report this!
+
+
+stderr: None
+Collecting main service artifacts

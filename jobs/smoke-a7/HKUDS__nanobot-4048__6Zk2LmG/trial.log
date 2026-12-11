@@ -1,0 +1,21 @@
+Skipping image OS validation for hb__af3e4cca5b3b2292a3e4dcbf10564c2b: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; mkdir -p "$NVM_DIR" && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: chmod 600 /tmp/harbor-pi-agent/models.json
+Command outputs captured
+Running command: pi_instruction_4b7180afa0b44061b92f7791458f9947="$PI_INSTRUCTION_4B7180AFA0B44061B92F7791458F9947"; unset PI_INSTRUCTION_4B7180AFA0B44061B92F7791458F9947; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_4b7180afa0b44061b92f7791458f9947" | PI_CODING_AGENT_DIR=/tmp/harbor-pi-agent pi --print --mode json --session-dir /logs/agent/pi/sessions --provider harbor-endpoint --model glm-5.3 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to jobs\smoke-a7\HKUDS__nanobot-4048__6Zk2LmG\agent\trajectory.json
+Collecting main service artifacts

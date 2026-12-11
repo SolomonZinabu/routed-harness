@@ -1,0 +1,12 @@
+Skipping image OS validation for hb__af3e4cca5b3b2292a3e4dcbf10564c2b: docker inspect returned 1
+Running command: set -euo pipefail; export NVM_DIR="$HOME/.nvm"; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest && pi --version
+Command failed
+Trial HKUDS__nanobot-4048__iLYwzKt failed: Command failed (exit 1): set -euo pipefail; export NVM_DIR="$HOME/.nvm"; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && . "$NVM_DIR/nvm.sh" && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 16631  100 16631    0     0  16746      0 --:--:-- --:--:-- --:--:-- 16782
+You have $NVM_DIR set to "/root/.nvm", but that directory does not exist. Check your profile files and environment.
+
+
+stderr: None
+Collecting main service artifacts
