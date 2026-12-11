@@ -7,7 +7,7 @@ tasks:
 environment:
   type: docker
 agents:
-  - name: pi
+  - import_path: routed_pi:RoutedPi
     model_name: gemini-2.5-flash-lite
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     model_api_key_name: GEMINI_API_KEY

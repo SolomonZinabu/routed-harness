@@ -5,7 +5,7 @@ tasks:
 environment:
   type: docker
 agents:
-  - name: pi
+  - import_path: routed_pi:RoutedPi
     model_name: glm-5.3
     base_url: https://api.z.ai/api/paas/v4
     model_api_key_name: ZAI_API_KEY

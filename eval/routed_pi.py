@@ -95,6 +95,9 @@ class RoutedPi(Pi):
         if base is None:
             return base
         cheap = self._cheap_pool()
+        if not os.environ.get(cheap["api_key_env"]):
+            # Pinned A/B runs carry no cheap key: no second provider entry.
+            return base
         base["providers"][self.CHEAP_PROVIDER_KEY] = {
             "baseUrl": cheap["base_url"],
             "apiKey": f"${cheap['api_key_env']}",
@@ -104,14 +107,37 @@ class RoutedPi(Pi):
         return base
 
     def build_cli_flags(self) -> str:
-        flags = f"{super().build_cli_flags()} --extension {shlex.quote(EXTENSION.as_posix())}".strip()
-        return flags
+        # The router extension is mounted ONLY for Best runs (ROUTED_MOUNT=1);
+        # pinned A/B runs use this class purely for its corrected install.
+        if os.environ.get("ROUTED_MOUNT") != "1":
+            return super().build_cli_flags()
+        return f"{super().build_cli_flags()} --extension {shlex.quote(EXTENSION.as_posix())}".strip()
 
     async def install(self, environment) -> None:
-        await super().install(environment)
-        dirs = " ".join(shlex.quote((REMOTE_ROOT / p).as_posix()) for p in SOURCE_DIRS)
-        await self.exec_as_agent(environment, command=f"mkdir -p {dirs}")
-        for path in SOURCE_DIRS:
-            await environment.upload_dir(REPO / path, (REMOTE_ROOT / path).as_posix())
-        for path in PACKAGE_FILES:
-            await environment.upload_file(REPO / path, (REMOTE_ROOT / path).as_posix())
+        # harbor 0.28.0's nvm snippet forces NVM_DIR="$HOME/.nvm" AFTER the
+        # installer may have honored the image's NVM_DIR/XDG_CONFIG_HOME, so on
+        # images like this dataset's, nvm lands in /workspace/.config/nvm and
+        # both install and run() fail to source it. We install nvm where
+        # harbor's own snippets look ($HOME/.nvm), then Pi, then our sources.
+        await self.ensure_system_dependencies(environment, ("curl",))
+        version_spec = f"@{self._version}" if self._version else "@latest"
+        await self.exec_as_agent(
+            environment,
+            command=(
+                "set -euo pipefail; "
+                'export NVM_DIR="$HOME/.nvm"; '
+                "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh "
+                '| env -u NODE_VERSION NVM_DIR="$NVM_DIR" bash && '
+                '\\"$NVM_DIR/nvm.sh\\" && '
+                "nvm install 22 && nvm alias default 22 && npm -v && "
+                f"npm install -g --ignore-scripts {self._package_name()}{version_spec} && "
+                "pi --version"
+            ),
+        )
+        if os.environ.get("ROUTED_MOUNT") == "1":
+            dirs = " ".join(shlex.quote((REMOTE_ROOT / p).as_posix()) for p in SOURCE_DIRS)
+            await self.exec_as_agent(environment, command=f"mkdir -p {dirs}")
+            for path in SOURCE_DIRS:
+                await environment.upload_dir(REPO / path, (REMOTE_ROOT / path).as_posix())
+            for path in PACKAGE_FILES:
+                await environment.upload_file(REPO / path, (REMOTE_ROOT / path).as_posix())

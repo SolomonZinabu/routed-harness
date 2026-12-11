@@ -14,6 +14,7 @@ agents:
     model_api_key_name: ZAI_API_KEY
     model_api_format: openai_chat_completions
     env:
+      ROUTED_MOUNT: "1"
       ROUTED_ENGINE: rules
       ROUTED_STRONG_MODEL: harbor-endpoint/glm-5.3
       ROUTED_CHEAP_MODEL: routed-cheap/gemini-2.5-flash-lite
