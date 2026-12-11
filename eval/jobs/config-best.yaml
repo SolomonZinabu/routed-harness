@@ -1,13 +1,16 @@
 schema_version: 1
 n_samples: 1
-datasets:
-  - name: ibragim-badertdinov/swe-rebench-07-2026
 tasks:
-  - name: SMOKE-TASK-ID   # replaced at run time with one TUNING task id (never a held-out id; guard.py checks)
+  # The five shared held-out ids (HELDOUT.md, committed unchanged) — reported runs only.
+  - name: swe-rebench/nesquena__hermes-webui-330_interface
+  - name: swe-rebench/pyinfra-dev__pyinfra-1679_interface
+  - name: swe-rebench/copier-org__copier-2646
+  - name: swe-rebench/olofk__fusesoc-776_interface
+  - name: swe-rebench/sigma67__ytmusicapi-909_interface
 environment:
   type: docker
 agents:
-  # Run with: PYTHONPATH=eval harbor run -c eval/jobs/config-best.yaml
+  # Run with: PYTHONPATH=eval ROUTED_MOUNT=1 harbor run -c eval/jobs/config-best.yaml
   - import_path: routed_pi:RoutedPi
     kwargs:
       version: "1.6.1"
@@ -20,6 +23,8 @@ agents:
       ROUTED_ENGINE: rules
       ROUTED_STRONG_MODEL: harbor-endpoint/glm-5.3
       ROUTED_CHEAP_MODEL: routed-cheap/qwen/qwen3-30b-a3b
-      # TODO (tomorrow): RoutedPi writes a custom models.json carrying BOTH pool
-      # entries (strong via ZAI_API_KEY, cheap via GEMINI_API_KEY) so pi.setModel
-      # can switch inside one session; GEMINI_API_KEY passes through env.
+      # Tuned thresholds (policy wording: step up on a failed command / three repeat
+      # edits; step down after two clean turns) — validated on tuning tasks, not held-out.
+      ROUTED_STEPUP_FAILED: "1"
+      ROUTED_STEPUP_EDITS: "3"
+      ROUTED_STEPDOWN_CLEAN: "2"

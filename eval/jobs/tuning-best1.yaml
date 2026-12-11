@@ -1,0 +1,24 @@
+schema_version: 1
+n_samples: 1
+tasks:
+  # TUNING task (local dataset, NOT in HELDOUT.md — guard.py checks)
+  - path: datasets/swe-rebench-07-2026/HKUDS__nanobot-4129
+environment:
+  type: docker
+agents:
+  # Run with: PYTHONPATH=eval ROUTED_MOUNT=1 harbor run -c eval/jobs/tuning-best1.yaml
+  - import_path: routed_pi:RoutedPi
+    kwargs:
+      version: "1.6.1"
+    model_name: glm-5.3
+    base_url: https://api.z.ai/api/paas/v4
+    model_api_key_name: ZAI_API_KEY
+    model_api_format: openai_chat_completions
+    env:
+      ROUTED_MOUNT: "1"
+      ROUTED_ENGINE: rules
+      ROUTED_STRONG_MODEL: harbor-endpoint/glm-5.3
+      ROUTED_CHEAP_MODEL: routed-cheap/qwen/qwen3-30b-a3b
+      ROUTED_STEPUP_FAILED: "1"
+      ROUTED_STEPUP_EDITS: "3"
+      ROUTED_STEPDOWN_CLEAN: "2"

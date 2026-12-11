@@ -1,9 +1,12 @@
 schema_version: 1
 n_samples: 1
-datasets:
-  - name: ibragim-badertdinov/swe-rebench-07-2026
 tasks:
-  - name: SMOKE-TASK-ID   # replaced at run time with one TUNING task id (never a held-out id; guard.py checks)
+  # The five shared held-out ids (HELDOUT.md, committed unchanged) — reported runs only.
+  - name: swe-rebench/nesquena__hermes-webui-330_interface
+  - name: swe-rebench/pyinfra-dev__pyinfra-1679_interface
+  - name: swe-rebench/copier-org__copier-2646
+  - name: swe-rebench/olofk__fusesoc-776_interface
+  - name: swe-rebench/sigma67__ytmusicapi-909_interface
 environment:
   type: docker
 agents:

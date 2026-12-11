@@ -24,8 +24,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 HELDOUT = REPO / "HELDOUT.md"
 
-# Task ids look like "HKUDS__nanobot-4048" (org__name-issue).
-_ID_RE = re.compile(r"\b([A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+?-\d+)\b")
+# Task ids look like "HKUDS__nanobot-4048" or "olofk__fusesoc-776_interface"
+# (org__name-issue, some with a trailing _interface variant suffix).
+_ID_RE = re.compile(r"\b([A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+?-\d+(?:_interface)?)\b")
 
 
 def heldout_ids(path: Path = HELDOUT) -> set[str] | None:

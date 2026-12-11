@@ -27,10 +27,12 @@ test("tuned: a step-up signal lifts cheap -> strong", async () => {
   assert.ok(advice.confidence > 0 && advice.confidence <= 1);
 });
 
-test("tuned: a clean run at strong steps down", async () => {
+test("tuned: a clean run at strong steps down — but only after the clean-turn gate", async () => {
   const engine = rulesEngine({ stepUpAfterFailedCommands: 1, stepUpAfterRepeatEdits: 3, cleanTurnsToStepDown: 2 });
-  const advice = await engine.suggest({ ...base, current: "strong" });
-  assert.equal(advice.tier, "cheap");
+  const before = await engine.suggest({ ...base, current: "strong", cleanBreakOK: false });
+  assert.equal(before.tier, "strong"); // not enough clean turns yet: hold
+  const after = await engine.suggest({ ...base, current: "strong", cleanBreakOK: true });
+  assert.equal(after.tier, "cheap");
 });
 
 test("tuned: holding the current tier is the default", async () => {

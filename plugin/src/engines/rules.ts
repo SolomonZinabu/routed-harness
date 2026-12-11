@@ -34,8 +34,11 @@ export function rulesEngine(cfg: RulesConfig = DEFAULT_RULES): Engine {
           reason: `step-up signals firing: ${f.activeSignals.join(", ") || "last edit failed"}`,
         };
       }
-      if (!stepping && f.current === "strong") {
-        return { tier: "cheap", effort: "default", confidence: 0.55, reason: "no step-up signals active" };
+      if (!stepping && f.current === "strong" && f.cleanBreakOK) {
+        return {
+          tier: "cheap", effort: "default", confidence: 0.55,
+          reason: `no step-up signals for ${cfg.cleanTurnsToStepDown} clean turns`,
+        };
       }
       return { tier: f.current, effort: "default", confidence: 0.7, reason: "hold current tier" };
     },

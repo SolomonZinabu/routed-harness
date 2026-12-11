@@ -11,7 +11,7 @@
 // Anything marked VERIFY is checked by `npm run typecheck` before a run.
 
 import type { Advice, Features, Tier } from "./engine.ts";
-import { rulesEngine } from "./engines/rules.ts";
+import { rulesEngine, DEFAULT_RULES, type RulesConfig } from "./engines/rules.ts";
 import { applyPolicy, DEFAULT_POLICY } from "./floors.ts";
 import { priceNextCall, type ProviderPrices, type SwitchEstimate } from "./estimator.ts";
 import { activeSignals, type SignalState } from "./signals.ts";
@@ -47,8 +47,25 @@ interface RoutedState {
   pendingActual: DecisionRecord | null;
 }
 
+// Tuned thresholds ride the environment (set in the Best/tuning job configs);
+// unset -> all zeros -> the engine refuses to advise and the policy holds tier.
+function rulesConfigFromEnv(): RulesConfig {
+  const num = (name: string): number | undefined => {
+    const v = process.env[name];
+    if (v === undefined || v === "") return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  return {
+    stepUpAfterFailedCommands: num("ROUTED_STEPUP_FAILED") ?? DEFAULT_RULES.stepUpAfterFailedCommands,
+    stepUpAfterRepeatEdits: num("ROUTED_STEPUP_EDITS") ?? DEFAULT_RULES.stepUpAfterRepeatEdits,
+    cleanTurnsToStepDown: num("ROUTED_STEPDOWN_CLEAN") ?? DEFAULT_RULES.cleanTurnsToStepDown,
+  };
+}
+
 export default function routed(pi: any): void {
-  const engine = rulesEngine(); // jev lands with its probe; rules is the no-LLM floor
+  const rulesCfg = rulesConfigFromEnv();
+  const engine = rulesEngine(rulesCfg); // jev lands with its probe; rules is the no-LLM floor
   const state: RoutedState = {
     signals: { failedCommandsInARow: 0, failingTests: false, sameRegionEdits: 0, turnsWithoutProgress: 0, cleanTurnsAtHighTier: 0 },
     calls: 0, prefixTokens: 0, lastCallAtMs: Date.now(), compactedAtMs: 0,
@@ -105,7 +122,7 @@ export default function routed(pi: any): void {
     const features: Features = {
       callsSoFar: state.calls,
       current: tier,
-      cleanBreakOK: false,
+      cleanBreakOK: rulesCfg.cleanTurnsToStepDown > 0 && state.cleanTurns >= rulesCfg.cleanTurnsToStepDown,
       lastEditFailed: signals.failedCommandsInARow > 0,
       editsSoFar: signals.sameRegionEdits,
       activeSignals: activeSignals(signals),
