@@ -61,9 +61,9 @@ shared). `eval/guard.py` refuses to run a held-out id under a tuning config.
 
 ## Published package
 
-The plugin itself (without the coursework artifacts) is published as a standalone package:
-[github.com/SolomonZinabu/routed-pi](https://github.com/SolomonZinabu/routed-pi) — same
-source, MIT license, usage documentation for running it outside this evaluation harness.
+The plugin itself (without the coursework artifacts) is published on npm as
+**[routed-pi](https://www.npmjs.com/package/routed-pi)** — `pi install npm:routed-pi` —
+MIT, with source at [github.com/SolomonZinabu/routed-pi](https://github.com/SolomonZinabu/routed-pi).
 
 ## Credit and own parts
 
