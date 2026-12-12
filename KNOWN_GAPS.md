@@ -46,3 +46,11 @@ The rubric caps any row at 3 when a gap is undisclosed; this file is the disclos
 9. **The A-side nesquena first attempt spent $3.02 and was killed by infrastructure**
    (Docker-engine 500s) before verification; the rerun is the reported attempt and the
    abandoned one is kept as evidence. RESULTS.md accounts both.
+
+10. **Three cache nuances from the course tutorial (prompt-caching-tutorial-1.pptx) are not
+    modeled.** (a) Prompts under the provider's minimum cacheable length are never cached —
+    we price them as cacheable; (b) an effort/thinking change can invalidate the cache on
+    some providers (the tutorial's rule E1) — our runs never change effort mid-session, so
+    the cost never arises, but the policy does not model it; (c) token counts differ per
+    model's tokenizer, so a cross-model switch estimate reuses the source model's prefix
+    count — an error source our estimate-vs-actual table makes visible.
